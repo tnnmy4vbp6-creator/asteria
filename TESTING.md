@@ -11,6 +11,14 @@ Le 17 décembre 2026, les six suites de règles de `npm test` passent. La suite 
 - `test-atlas-upgrade.cjs` simule le remplacement des fichiers de la distribution 3.0.0 (f2d072f) par la nouvelle distribution sur la même origine. Sur les deux moteurs, le scénario retrouve Atlas à 22 px, la quête de Borin, les 9 bûches et les 19 planches, puis redémarre hors ligne.
 - Sur Chrome, les tests du village, du moulin, de la vallée et de la plateforme valident notamment l’export, l’import, la séparation des modes, la voix enregistrée en cache et deux contacts simultanés. Les tests mobiles contrôlent les noms, l’interaction visée, le renard face à un mur, les fleurs, les doubles appuis et les veilleurs.
 
+### Vérification publique du 17 décembre 2026
+
+La distribution [3ea80d3](https://github.com/tnnmy4vbp6-creator/asteria/commit/3ea80d330f82497a4aab37c463bb6b2c1b7afc4d) a été déployée avec succès par GitHub Pages. Sur le [lien de jeu 3.1.0](https://tnnmy4vbp6-creator.github.io/asteria/jouer.html?v=3.1.0), le parcours de la baie passe sous Chrome et WebKit, y compris les trois traversées, le potager, la sauvegarde lointaine et le mode créatif. Le contrôle distinct de reprise avec Atlas fonctionne hors ligne sur les deux moteurs. La partie d’Ilda a aussi été rechargée hors ligne sous Chrome.
+
+Pour 184 réponses HTTPS vérifiées, 181 sont identiques octet par octet à la distribution locale. Les trois notices Kenney des icônes, personnages et accessoires de survie ont le même texte après normalisation des fins de ligne Windows. La distribution prévoit 182 ressources en cache, soit 9 579 784 octets avant compression.
+
+Les parcours locaux complémentaires passent sous Chrome pour les réparations du hameau, les six constructions, les 36 étapes des livraisons, le temple, le portail et le dragon. Les scénarios des régressions mobiles et des veilleurs passent aussi sous WebKit.
+
 ### Refaire les essais
 
 Lancer `npm run build` puis `npm start`. Dans un autre terminal, exécuter `node test-wilds-browser.cjs chrome http://localhost:8767/` puis la même commande avec `webkit`. Le dossier local `.qa` reçoit les captures. Les consignes pour installer les navigateurs figurent dans le [guide du projet](README.md).
