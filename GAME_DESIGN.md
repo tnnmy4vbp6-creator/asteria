@@ -1,4 +1,10 @@
-# Astéria • Le moulin des deux rives
+# Astéria · Les gardiens du savoir
+
+## La lumière de la baie · 3.1.0
+
+Le joueur arrive face à Ilda. Le camp fournit de quoi commencer. La mine se situe à l’ouest et le phare à l’est. La réparation reprend les mêmes actions que la construction libre. Un fil manquant coupe réellement la lumière et un chemin plus long fonctionne si les faces restent reliées. Le faisceau attire le bateau, puis trois chargements permettent de ravitailler le village.
+
+La sortie du camp mène à des terres générées. La carte et le drapeau donnent un chemin de retour. L’enfant peut transformer le terrain et retrouver ses constructions en revenant. Le mode créatif dispose d’une sauvegarde indépendante et du vol. [Parcours et limites](docs/TERRES-SAUVAGES.md).
 
 **Évolution 2.7.0 — Le hameau des deux rives.** La construction guidée rejoint désormais l’histoire des provisions : Mina attend devant un passage détruit, Éloi doit protéger la réserve, Aïna rétablit le signal pour Lila. Chacune des trois manipulations change les blocs du même monde et débloque l’étape suivante. Le retour d’essai est visible dans la scène. Les anciennes fiches de six projets ne constituent plus l’entrée publique de la géométrie ; les constructions et données antérieures restent compatibles. La palette libre reste disponible.
 

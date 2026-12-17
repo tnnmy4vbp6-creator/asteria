@@ -41,7 +41,7 @@ vm.createContext(ctx);
 vm.runInContext(require('./content.cjs')(), ctx);
 for (let file of [
   'shapes.js', 'restoration.js',
-  'living-rules.js', 'data.js',
+  'living-rules.js', 'wilds.js', 'data.js',
   'engine.js',
   'builder.js',
   'learning.js',

@@ -14,6 +14,7 @@ try {
     'test-mill.cjs',
     'test-shapes.cjs',
     'test-living-core.cjs',
+    'test-wilds.cjs',
     'build.cjs',
   ])
     execFileSync(process.execPath, [file], { cwd: root, stdio: 'inherit' });

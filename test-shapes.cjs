@@ -19,7 +19,7 @@ const ctx = vm.createContext({
   clearTimeout() {},
 });
 vm.runInContext(require('./content.cjs')(), ctx);
-for (const file of ['shapes.js', 'restoration.js', 'living-rules.js', 'data.js', 'engine.js', 'builder.js'])
+for (const file of ['shapes.js', 'restoration.js', 'living-rules.js', 'wilds.js', 'data.js', 'engine.js', 'builder.js'])
   vm.runInContext(fs.readFileSync(__dirname + '/' + file, 'utf8'), ctx);
 const run = (s) => vm.runInContext(s, ctx);
 assert.equal(run('BUILD_LIMIT'), 247);
@@ -92,7 +92,7 @@ assert(
 );
 assert(
   run(
-    '(()=>{const s=JSON.parse(JSON.stringify(S));s.edits[7000]=255;return !validSave(s)})()',
+    '(()=>{const s=JSON.parse(JSON.stringify(S));s.edits[7000]=255;if(!validSave(s))return false;s.edits[7000]=256;return !validSave(s)})()',
   ),
 );
 console.log(

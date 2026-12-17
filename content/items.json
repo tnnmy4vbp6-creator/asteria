@@ -197,5 +197,70 @@
     "name": "Céramique verte",
     "icon": "▦",
     "color": "#71a785"
+  },
+  "copperOre": {
+    "name": "Minerai de cuivre",
+    "icon": "⬡",
+    "color": "#da8856"
+  },
+  "wire": {
+    "name": "Conducteur",
+    "icon": "╋",
+    "color": "#db9258"
+  },
+  "switch": {
+    "name": "Générateur à levier",
+    "icon": "◩",
+    "color": "#cd9253"
+  },
+  "lamp": {
+    "name": "Lampe à cristal",
+    "icon": "✦",
+    "color": "#fadb72"
+  },
+  "axe": {
+    "name": "Hache de silex",
+    "icon": "🪓",
+    "color": "#bdcfc5"
+  },
+  "shovel": {
+    "name": "Pelle de silex",
+    "icon": "◢",
+    "color": "#a3acb0"
+  },
+  "carrot": {
+    "name": "Carotte",
+    "icon": "🥕",
+    "color": "#de8629"
+  },
+  "crystalpick": {
+    "name": "Pioche de cristal",
+    "icon": "⛏",
+    "color": "#6aeecf"
+  },
+  "goldOre": {
+    "name": "Minerai d’or",
+    "icon": "⬡",
+    "color": "#c19844"
+  },
+  "gold": {
+    "name": "Lingot d’or",
+    "icon": "▰",
+    "color": "#cb9f48"
+  },
+  "goldblock": {
+    "name": "Bloc d’or",
+    "icon": "▦",
+    "color": "#cf973a"
+  },
+  "clay": {
+    "name": "Argile",
+    "icon": "▧",
+    "color": "#89969a"
+  },
+  "moss": {
+    "name": "Pierre moussue",
+    "icon": "▤",
+    "color": "#70906b"
   }
 }

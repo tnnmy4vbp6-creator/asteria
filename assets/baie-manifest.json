@@ -1,0 +1,234 @@
+[
+  {
+    "file": "assets/textures/aspen_wood.png",
+    "author": "sofar, d’après paramat",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_aspen_wood.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 222,
+    "sha256": "a44a0f116f830a2e0e9895111524e152bcbdbd49d0572bec2bcd7d935f2fc684"
+  },
+  {
+    "file": "assets/textures/chest_front.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_chest_front.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 421,
+    "sha256": "ec01bdf2b3114d1144ba838568cfacbdf09d42addf5cd8849c12d23c89870d2a"
+  },
+  {
+    "file": "assets/textures/chest_side.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_chest_side.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 375,
+    "sha256": "9160f72ead712bf6dc062737edf6f0fe671074903c41767ce8e21bf9352f5ca2"
+  },
+  {
+    "file": "assets/textures/chest_top.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_chest_top.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 418,
+    "sha256": "d932024d4408a2abf9472ffb72ac2b15f660de562f1246beaa02f21a1a263a37"
+  },
+  {
+    "file": "assets/textures/clay.png",
+    "author": "celeron55",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_clay.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 272,
+    "sha256": "926642b43c5dd6fbbe0e251b9e1ecfa78e9d9013097f4c1117a608939b01166e"
+  },
+  {
+    "file": "assets/textures/clay_lump.png",
+    "author": "Gambit",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_clay_lump.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 167,
+    "sha256": "d0d683f758fe6f60828ebce5a427e64663ede0fffe2eaed8ea4da3663e028884"
+  },
+  {
+    "file": "assets/textures/coal_lump.png",
+    "author": "Gambit",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_coal_lump.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 157,
+    "sha256": "df88345ddf3c30cc6e9703a973ccc077c0d1a893a160e6e359b4f595db5aefd1"
+  },
+  {
+    "file": "assets/textures/copper_block.png",
+    "author": "kilbith",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_copper_block.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 356,
+    "sha256": "529e101fe1be40c2057287132722f418e6c2fb415197ceff17fdfeb06ca50bd0"
+  },
+  {
+    "file": "assets/textures/copper_lump.png",
+    "author": "Gambit",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_copper_lump.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 177,
+    "sha256": "f50b559a5601b96be598bd2aba3981b9c74f53f717bd945cae702eda9450ac81"
+  },
+  {
+    "file": "assets/textures/furnace_front.png",
+    "author": "Neuromancer",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_furnace_front.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 305,
+    "sha256": "c14a5a892266ea63ec72feb9345839dd790cb0204944047c48501b5f65dce88b"
+  },
+  {
+    "file": "assets/textures/furnace_side.png",
+    "author": "Neuromancer",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_furnace_side.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 296,
+    "sha256": "ea185026ebe04bb9d24f70272f8fe57c9ec13e59f2838c62eb0f14f42cdeea8d"
+  },
+  {
+    "file": "assets/textures/furnace_top.png",
+    "author": "Neuromancer",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_furnace_top.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 271,
+    "sha256": "1132c6c0f6c5ba3dbcdc7a392a6c21b73f49947b840ecbc2c6dc70b27ec5d2b0"
+  },
+  {
+    "file": "assets/textures/gold_block.png",
+    "author": "kilbith",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_gold_block.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 483,
+    "sha256": "b3fadf50419b836df4a6bc3ab09f0d93e1dc672dc3464758ae8efd9f3fdeb20a"
+  },
+  {
+    "file": "assets/textures/gold_ingot.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_gold_ingot.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 225,
+    "sha256": "484e30dca4bd553dd46172af4177032fd94a022200bff11f9146ee6953249d4b"
+  },
+  {
+    "file": "assets/textures/gold_lump.png",
+    "author": "Gambit",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_gold_lump.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 165,
+    "sha256": "2a7a22338ac3515f70ca5e39097df3481f27d790704aebe40d4ed013eb8002a8"
+  },
+  {
+    "file": "assets/textures/iron_lump.png",
+    "author": "Gambit",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_iron_lump.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 160,
+    "sha256": "e1c64831426e5a239f4fbce2812c428a91f31340b222e0e3e336f735a7be2051"
+  },
+  {
+    "file": "assets/textures/mineral_gold.png",
+    "author": "PilzAdam",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_mineral_gold.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 126,
+    "sha256": "ab8f4c098b640297e5e32431964ac51aa9efef707692cb7caf80ba8961f9510c"
+  },
+  {
+    "file": "assets/textures/mossycobble.png",
+    "author": "Neuromancer, d’après Brane praefect",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_mossycobble.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 312,
+    "sha256": "e552477a150e676c73155c913ddb8dbda694267b4bd48bf9923cd077e2120909"
+  },
+  {
+    "file": "assets/textures/pine_needles.png",
+    "author": "Splizard",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_pine_needles.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 641,
+    "sha256": "c22b03808d6731f3bf5eb00c79172248ab7e700c33666adbf68193a48d2611a9"
+  },
+  {
+    "file": "assets/textures/pine_tree.png",
+    "author": "paramat",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_pine_tree.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 280,
+    "sha256": "760d771193e1358f0d900580faccf5c9a9e1be450c639bd7194adfaa251f9fc4"
+  },
+  {
+    "file": "assets/textures/pine_tree_top.png",
+    "author": "paramat",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_pine_tree_top.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 567,
+    "sha256": "f6e9b21cf30aa9d422fa49dc0c57d7aa1071f3beffd98ba29dd67fde3d8f3e6b"
+  },
+  {
+    "file": "assets/textures/pine_wood.png",
+    "author": "paramat",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_pine_wood.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 222,
+    "sha256": "d42fb831a998bafadca375f1f3e54c5ba59bac57e00f18edb817cbbc25e2ce17"
+  },
+  {
+    "file": "assets/textures/steel_ingot.png",
+    "author": "celeron55, BlockMen (iron_ingot)",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_steel_ingot.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 201,
+    "sha256": "cbb71e7f969455c65c2914cda85328e77d82e0842273fbd284dd02401c979586"
+  },
+  {
+    "file": "assets/textures/stick.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_stick.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 130,
+    "sha256": "a0f025ef8d281071815ab3d74d8bcd05fbff9d5c7838782b7860e711b2602420"
+  },
+  {
+    "file": "assets/textures/tool_steelpick.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_tool_steelpick.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 202,
+    "sha256": "28d5e8914a75ee34a526b8e1759b3401b76a2b30dea38011939e8dbde4d643eb"
+  },
+  {
+    "file": "assets/textures/tool_stoneaxe.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_tool_stoneaxe.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 177,
+    "sha256": "f8a70350cef7b73d29f2fc7e96b220223b5513941d0f8694232e5d4ed0855b3e"
+  },
+  {
+    "file": "assets/textures/tool_stonepick.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_tool_stonepick.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 210,
+    "sha256": "02fcd9ec24ab0cd9a456a92fad21146353a9a7847ac3175927cd94063f9c6c96"
+  },
+  {
+    "file": "assets/textures/tool_stoneshovel.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_tool_stoneshovel.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 221,
+    "sha256": "c76f4bca384bb8b58e1ebb17dca7fa1a215cfca3344cf1ac21a38e71a33601dd"
+  },
+  {
+    "file": "assets/textures/tool_woodpick.png",
+    "author": "BlockMen",
+    "source": "https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/textures/default_tool_woodpick.png",
+    "license": "CC-BY-SA-3.0",
+    "bytes": 181,
+    "sha256": "e25c7bf2dc5c6ef8e3f720ca4de1b5ad5e1f528c084eacbd2417e0f45c48e5b3"
+  }
+]

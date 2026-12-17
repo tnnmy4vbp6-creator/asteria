@@ -69,6 +69,7 @@ function emberIntro() {
 }
 
 function enterEmber() {
+  if(player.flying)toggleFlight();
   if(typeof living!=='undefined'&&living)leaveLiving();
   if(typeof clearBuildPreview==='function'){clearBuildPreview();S.builder.active=false;S.builder.project=-1;}
   if (ember) {

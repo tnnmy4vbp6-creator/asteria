@@ -65,6 +65,23 @@ function dressVillageScenery() {
     [51, 23],
   ])
     add('lily_small', x, z, 0.6, 3.42);
+  // Anchored props use the same local, licensed models as the valley.
+  for(const [name,x,z,size] of [
+    ['tool-hammer',31.5,94.5,.65],['bucket',30.5,96.5,.55],
+    ['log_stack',27.5,98.5,.95],['tool-pickaxe',25.5,101.5,.71],
+    ['mushroom_redGroup',39.5,95.5,.39],['flower_redA',36.5,97.5,.46],
+    ['flower_purpleA',38.5,98.5,.45],['flower_yellowA',29.5,97.5,.42],
+    ['fish',54.5,99.5,.58],['fish-large',55.5,99.5,.79],
+    ['lily_small',57.5,96.5,.58]
+  ]){
+    if(name==='lily_small')add(name,x,z,size,3.85);
+    else {
+      const y=name==='tool-hammer'?6:5;
+      const base=world.get(Math.floor(x),y-1,Math.floor(z));
+      if(![1,4,12,27].includes(base)||world.get(Math.floor(x),y,Math.floor(z)))continue;
+      add(name,x,z,size);
+    }
+  }
   const parent = new THREE.Group();
   parent.name = 'village-licensed-props';
   scene.add(parent);

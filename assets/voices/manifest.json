@@ -1,5 +1,26 @@
 [
   {
+    "file": "assets/voices/ilda.wav",
+    "text": "Je suis Ilda, la gardienne du phare. La tempête a coupé le courant ! Dans la galerie, cherche quatre minerais de cuivre orange et deux charbons noirs. Garde le doigt sur chaque bloc pour le miner. Reviens au four, prépare deux lots et relie le phare. Les bateaux comptent sur toi !",
+    "language": "fr",
+    "voice": "fr_FR-siwis-medium",
+    "generator": "Piper 1.8.0"
+  },
+  {
+    "file": "assets/voices/mirror.wav",
+    "text": "La ligne jaune est un miroir. Choisis une caisse. Pose-la du côté droit, à la même distance de la ligne que sa jumelle. Quand le bateau est prêt, touche le bouton pour le tester.",
+    "language": "fr",
+    "voice": "fr_FR-siwis-medium",
+    "generator": "Piper 1.8.0"
+  },
+  {
+    "file": "assets/voices/kiln.wav",
+    "text": "Un lot donne quatre conducteurs. Il en faut cinq pour atteindre le phare. Essaie le bouton plus. Observe les quantités de cuivre et de charbon.",
+    "language": "fr",
+    "voice": "fr_FR-siwis-medium",
+    "generator": "Piper 1.8.0"
+  },
+  {
     "file": "assets/voices/welcome.wav",
     "text": "Bienvenue dans la vallée des inventeurs. Construis un abri, une serre et un entrepôt. Tes découvertes feront vivre le village.",
     "language": "fr",

@@ -1,5 +1,17 @@
 # Apprendre en transformant le monde
 
+## La lumière de la baie · 3.1.0
+
+| Action dans le monde | Notion travaillée | Ce que l’enfant peut observer |
+| --- | --- | --- |
+| Préparer des conducteurs au four | Groupements de quatre, comparaison à cinq, reste | Un lot laisse une case vide. Deux lots laissent trois conducteurs après la réparation directe. |
+| Relier le levier au phare | Continuité, voisins par une face, trajet alternatif | La bande dorée indique où passe le courant. Retirer un seul bloc coupe un trajet unique. |
+| Charger le bateau | Symétrie axiale et repérage dans le plan | Les symboles doivent se faire face par rapport au milieu du pont. La vérification guide la correction et la longueur augmente. |
+| Fabriquer sur neuf cases | Organisation spatiale, translation et réflexion | Un plan décalé peut fonctionner. Une case de trop ou un trou dans le manche empêche l’assemblage. |
+| Semer et arroser | Comparaison à conditions égales | Un abri opaque interrompt la croissance. Deux plants en plein jour évoluent à des vitesses différentes selon leur arrosage. |
+
+Les actions alimentent le suivi local. Une réussite dans le jeu peut s’obtenir avec un indice ou par essais. Pour apprécier le raisonnement, demander à l’enfant de prédire l’effet d’un changement puis de l’essayer. Les durées de pousse et la transmission d’énergie sont des règles de jeu simplifiées.
+
 ## Le hameau des deux rives (2.7.0)
 
 Les trois réparations ont une cause narrative commune : acheminer puis protéger les graines de Lila. L’enfant manipule les vrais blocs du village dans une vue rapprochée et peut retourner explorer à tout moment. Le jeu n’attend pas une réponse écrite après la construction.

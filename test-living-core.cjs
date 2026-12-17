@@ -23,7 +23,7 @@ for (const file of [
   'shapes.js',
   'restoration.js',
   'living-rules.js',
-  'data.js',
+  'wilds.js', 'data.js',
   'engine.js',
 ])
   vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, { filename: file });

@@ -75,16 +75,18 @@ function wireStick() {
   };
   window.addEventListener('blur', release);
 }
-function streamTerrain(force = false) {
-  const cx = Math.floor(player.pos.x / 16),
-    cz = Math.floor(player.pos.z / 16);
+function streamTerrain(force = false, focus = player.pos) {
+  const cx = Math.floor(focus.x / 16),
+    cz = Math.floor(focus.z / 16);
+  if (!Number.isSafeInteger(cx) || !Number.isSafeInteger(cz)) return;
   const radius = world.isEmber ? 6 : 2;
-  const stamp = [cx, cz, radius].join('/');
+  const stamp = [cx, cz, radius, !!world.wildChunks].join('/');
   if (!force && streamTerrain.last === stamp) return;
   streamTerrain.last = stamp;
   const wanted = new Set();
-  for (let x = Math.max(0, cx - radius); x <= Math.min(4, cx + radius); x++) {
-    for (let z = Math.max(0, cz - radius); z <= Math.min(4, cz + radius); z++) {
+  for(let x=cx-radius;x<=cx+radius;x++){
+    for(let z=cz-radius;z<=cz+radius;z++){
+      if(!world.inBounds(x*16,0,z*16))continue;
       if (Math.hypot(x - cx, z - cz) > radius + 0.45) continue;
       const key = x + ',' + z;
       wanted.add(key);
@@ -95,7 +97,20 @@ function streamTerrain(force = false) {
     if (wanted.has(key)) continue;
     chunkGroup.remove(mesh);
     mesh.geometry.dispose();
+    for(const o of mesh.children){o.geometry?.dispose();o.dispose?.();}
     chunkMeshes.delete(key);
+  }
+  if(world.wildChunks){
+    for(const key of world.wildChunks.keys()){
+      const [x,z]=key.split(',').map(Number);
+      if(Math.abs(x-cx)>radius+1||Math.abs(z-cz)>radius+1)world.wildChunks.delete(key);
+    }
+    for(const key of world.dirty)if(!wanted.has(key))world.dirty.delete(key);
+    world.dirty=new Set([...world.dirty].sort((a,b)=>{
+      const distance=k=>{const [x,z]=k.split(',').map(Number);return Math.hypot(x-cx,z-cz);};
+      return distance(a)-distance(b);
+    }));
+    world.streamRevision=(world.streamRevision||0)+1;
   }
   streamTerrain.wanted = wanted;
 }
@@ -107,7 +122,7 @@ function graphicsTier() {
 let sampleSeconds = 0,
   sampleFrames = 0;
 function adaptResolution(dt) {
-  if (S.settings.quality !== 'auto' || graphicsTier() !== 'low' || dt > 0.25)
+  if (stableSurface() || S.settings.quality !== 'auto' || graphicsTier() !== 'low' || dt > 0.25)
     return;
   sampleSeconds += dt;
   sampleFrames++;

@@ -72,7 +72,7 @@ async function verify() {
       saveGame(false);
     });
     if (!live) {
-      assert.equal(await p.locator('#worldName').count(), 0);
+      assert.equal(await p.evaluate(() => typeof S.wilds), 'undefined');
       directory = path.join(__dirname, 'dist');
     }
     // Navigate the same client without clearing anything or closing Safari.
@@ -135,7 +135,7 @@ async function verify() {
     );
     console.log(
       engine,
-      live ? 'HTTPS' : 'mise à jour depuis 2.1.0',
+      live ? 'HTTPS' : 'mise à jour depuis une édition antérieure',
       JSON.stringify(info),
       'offline OK',
     );

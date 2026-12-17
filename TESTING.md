@@ -1,4 +1,23 @@
-# Vérification de la 3.0.0
+# Tests d’Astéria
+
+## Version 3.1.0 · La lumière de la baie
+
+Le 17 décembre 2026, les six suites de règles de `npm test` passent. La suite `test-wilds.cjs` ajoute 16 contrôles couvrant notamment les 19 plans, les entrées de grottes, les coordonnées négatives, les limites de régions, les arbres, les circuits et la persistance. Elle compare aussi les empreintes des 29 textures à leur manifeste.
+
+### Essais locaux
+
+- `test-wilds-browser.cjs` joue la mission d’Ilda sous Chrome et WebKit. Il teste les matériaux obtenus, une liaison incomplète puis fonctionnelle, la panne et sa réparation, la récompense unique, les trois chargements et leurs indices, l’établi, le potager, la nuit, les déplacements lointains et le vol. Formats de 1024 × 768, 390 × 720 et 844 × 390. Deux extraits de captures vérifient que le paysage reste visible après rotation, en complément des pixels lus dans WebGL.
+- Certaines étapes utilisent des positions de caméra et du temps de croissance imposés. Les tests de la houe fournissent deux pierres. Les essais Chrome comprennent les événements tactiles de maintien, le glisser-déposer suivi de la carte, la lecture audio et la reprise hors ligne.
+- `test-atlas-upgrade.cjs` simule le remplacement des fichiers de la distribution 3.0.0 (f2d072f) par la nouvelle distribution sur la même origine. Sur les deux moteurs, le scénario retrouve Atlas à 22 px, la quête de Borin, les 9 bûches et les 19 planches, puis redémarre hors ligne.
+- Sur Chrome, les tests du village, du moulin, de la vallée et de la plateforme valident notamment l’export, l’import, la séparation des modes, la voix enregistrée en cache et deux contacts simultanés. Les tests mobiles contrôlent les noms, l’interaction visée, le renard face à un mur, les fleurs, les doubles appuis et les veilleurs.
+
+### Refaire les essais
+
+Lancer `npm run build` puis `npm start`. Dans un autre terminal, exécuter `node test-wilds-browser.cjs chrome http://localhost:8767/` puis la même commande avec `webkit`. Le dossier local `.qa` reçoit les captures. Les consignes pour installer les navigateurs figurent dans le [guide du projet](README.md).
+
+Les essais utilisent des navigateurs de bureau avec écrans et gestes tactiles simulés. Les essais sur un iPhone et un iPad physiques, les sessions longues, la compréhension par un enfant et le confort sonore sous iOS restent à évaluer. Les captures WebKit après rotation vérifient la solution qui conserve une surface de rendu stable. Sa résolution reste fixe pendant la session sur ce moteur. Le modèle de contrôle GitHub Actions dans `docs/workflows/quality.yml` reste fourni à titre de configuration. Les tests de cette livraison sont exécutés localement.
+
+## Vérification de la 3.0.0
 
 Vérifications locales du 10 novembre 2026 :
 

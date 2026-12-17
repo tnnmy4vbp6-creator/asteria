@@ -1,4 +1,4 @@
-# Voix et ambiances de la vallée
+# Voix et ambiances de la vallée et de la baie
 
 Les textes des dialogues sont écrits pour Astéria. Les fichiers WAV ont été
 synthétisés localement par `tools/generate_voices.py`, avec Piper 1.8.0

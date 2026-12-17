@@ -25,7 +25,7 @@ for (const file of [
   'shapes',
   'restoration',
   'living-rules',
-  'data',
+  'wilds', 'data',
   'engine',
   'builder',
   'ui',

@@ -24,8 +24,12 @@ jobs:
           PORT=8775 node serve.cjs &
           node test-living-browser.cjs chrome
           node test-living-browser.cjs webkit
+          node test-wilds-browser.cjs chrome http://localhost:8775/
+          node test-wilds-browser.cjs webkit http://localhost:8775/
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: game-screenshots
-          path: .qa/*.png
+          path: |
+            .qa/*.png
+            .qa/*.jpg

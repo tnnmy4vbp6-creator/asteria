@@ -175,7 +175,7 @@ function validBuildVoxel(id) {
   return (
     Number.isInteger(id) &&
     id >= 0 &&
-    (id < 24 || (id >= 27 && id < BUILD_LIMIT))
+    (id < 24 || (id >= 27 && id < BUILD_LIMIT) || (id >= 247 && id <= 255))
   );
 }
 function buildID(material, shape = 'cube', rotation = 0) {

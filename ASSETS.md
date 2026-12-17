@@ -1,5 +1,11 @@
 # Médias et licences d’Astéria
 
+## La lumière de la baie · 3.1.0
+
+Les [29 fichiers de Minetest Game](assets/baie-manifest.json) ajoutent des textures de bois, de blocs, de minerais, d’outils et d’ateliers. Le manifeste associe chaque PNG à son auteur, son fichier source, sa licence et son empreinte SHA-256. [Attributions du dépôt à la révision utilisée](https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/README.md) et [licence CC BY-SA 3.0](licenses/Minetest-media.txt). Les dessins des circuits et la géométrie du phare, de la main, des outils en vue subjective et du bateau sont produits par le code du jeu.
+
+Les messages d’Ilda, du four et du bateau portent à quatorze le nombre de [phrases locales](assets/voices/manifest.json). Les trois ajouts utilisent la voix de synthèse française SIWIS. [Sources des voix](licenses/Voices.md). Les captures de la baie dans le guide proviennent de la version WebKit du test tactile.
+
 Toutes les ressources de jeu sont distribuées avec le site. Les liens ci-dessous servent aux crédits. Les noms des PNG et OGG de Minetest ont perdu le préfixe default_. Les images sont assemblées à l’exécution, parfois superposées dans un atlas. Les contributions dérivées de ces textures partagent la licence CC BY-SA 3.0. Les sons restent dans leur encodage original.
 
 | Asset local | Source | Auteur / attribution | URL | Licence | Utilisation |

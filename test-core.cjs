@@ -24,7 +24,7 @@ vm.createContext(ctx);
 vm.runInContext(require('./content.cjs')(), ctx);
 for (let file of [
   'shapes.js', 'restoration.js',
-  'living-rules.js', 'data.js',
+  'living-rules.js', 'wilds.js', 'data.js',
   'engine.js',
   'builder.js',
   'learning.js',
@@ -147,7 +147,7 @@ check(
   'movement, collision and jumping advance correctly at fixed timestep',
   () => {
     run(
-      'camera=new THREE.PerspectiveCamera();hand=new THREE.Group();toolHead={material:{color:new THREE.Color()}};player.pos.set(35.5,5,59.5);player.yaw=0;keys={w:true};for(let i=0;i<60;i++)movePlayer(1/60)',
+      'camera=new THREE.PerspectiveCamera();hand=new THREE.Group();player.pos.set(35.5,5,59.5);player.yaw=0;keys={w:true};for(let i=0;i<60;i++)movePlayer(1/60)',
     );
     assert(run('player.pos.z') < 57);
     assert(Math.abs(run('player.pos.y') - 5) < 0.1);

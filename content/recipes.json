@@ -226,5 +226,90 @@
       "coal": 1
     },
     "desc": "Prépare quatre blocs décoratifs pour tes constructions. Recette simplifiée du jeu."
+  },
+  {
+    "out": "axe",
+    "n": 1,
+    "cost": {
+      "stone": 3,
+      "stick": 2
+    },
+    "desc": "Coupe plus vite les troncs et les planches."
+  },
+  {
+    "out": "shovel",
+    "n": 1,
+    "cost": {
+      "stone": 1,
+      "stick": 2
+    },
+    "desc": "Creuse plus vite la terre, le sable et la neige."
+  },
+  {
+    "out": "wire",
+    "n": 4,
+    "cost": {
+      "copperOre": 2,
+      "coal": 1
+    },
+    "desc": "Le four transforme deux minerais et un charbon en quatre conducteurs.",
+    "furnace": true
+  },
+  {
+    "out": "switch",
+    "n": 1,
+    "cost": {
+      "stone": 1,
+      "stick": 1,
+      "copperOre": 1
+    },
+    "desc": "Pose-le et utilise la main pour allumer ou couper le courant."
+  },
+  {
+    "out": "lamp",
+    "n": 2,
+    "cost": {
+      "crystal": 1,
+      "glass": 2,
+      "wire": 1
+    },
+    "desc": "Relie une lampe au générateur par les faces des blocs."
+  },
+  {
+    "out": "crystalpick",
+    "n": 1,
+    "cost": {
+      "crystal": 3,
+      "stick": 2
+    },
+    "desc": "Une pioche très rapide pour les roches et les filons."
+  },
+  {
+    "out": "gold",
+    "n": 2,
+    "cost": {
+      "goldOre": 2,
+      "coal": 1
+    },
+    "furnace": true,
+    "desc": "Fais fondre le minerai. Quatre lingots suffisent pour un bloc d’or."
+  },
+  {
+    "out": "goldblock",
+    "n": 1,
+    "cost": {
+      "gold": 4
+    },
+    "desc": "Assemble quatre lingots en carré pour décorer ton trésor."
+  },
+  {
+    "out": "terracotta",
+    "n": 4,
+    "cost": {
+      "clay": 4,
+      "coal": 1
+    },
+    "furnace": true,
+    "desc": "Cuis quatre blocs d’argile pour obtenir de la terre cuite."
   }
 ]

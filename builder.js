@@ -237,9 +237,10 @@ function builderConflict(cells) {
   for (const p of cells) {
     if (!world.inBounds(p.x, p.y, p.z) || p.y < 1 || p.y > 25)
       return 'Ce motif dépasse les limites constructibles.';
+    if(world.wildChunks&&S.wilds.plots[[p.x,p.y-1,p.z].join(',')])return 'Une culture pousse ici.';
     if (world.get(p.x, p.y, p.z) !== 0 && !canJoinHalves(p))
       return 'Des blocs occupent déjà cet emplacement. Décale le motif ou retire-les.';
-    if (world.protected.has(world.index(p.x, p.y, p.z)))
+    if ((world.wildChunks && wildReserved(p.x,p.y,p.z))||world.protected.has(world.index(p.x, p.y, p.z)))
       return 'Ce lieu doit rester libre.';
     if (
       world.isEmber
@@ -260,7 +261,7 @@ function builderConflict(cells) {
       interactive.some(
         (o) =>
           o.kind !== 'builderPlot' &&
-          (o.type !== 'watcher' || o.group.visible) &&
+          ((!o.transient&&!['watcher','wisp'].includes(o.type)) || o.group.visible) &&
           Math.hypot(o.pos.x - p.x - 0.5, o.pos.z - p.z - 0.5) < 0.85 &&
           Math.abs(o.pos.y - p.y) < 2,
       )

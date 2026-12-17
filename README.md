@@ -1,12 +1,18 @@
 # Astéria — Les gardiens du savoir
 
-**Version 3.0.0 · La vallée des inventeurs.** Une aventure voxel en français pour explorer, bâtir et résoudre des problèmes dans le monde.
+**Version 3.1.0 · La lumière de la baie.** Une aventure voxel en français pour explorer, bâtir et résoudre des problèmes dans le monde.
 
-**[Jouer dans le navigateur](https://tnnmy4vbp6-creator.github.io/asteria/)** · [Code source](https://github.com/tnnmy4vbp6-creator/asteria) · [Nouveautés](CHANGELOG.md)
+**[Jouer dans le navigateur](https://tnnmy4vbp6-creator.github.io/asteria/jouer.html?v=3.1.0)** · [Code source](https://github.com/tnnmy4vbp6-creator/asteria) · [Nouveautés](CHANGELOG.md)
 
 ## Pour la famille
 
-**Bâtir un village** ouvre la nouvelle vallée : trois bâtiments à construire sur le
+**Explorer les terres sauvages** mène au camp d’Ilda. La tempête a éteint le phare. Explore la galerie, fais fondre le cuivre et invente un circuit pour guider le bateau. Sur le pont, répartis les caisses en miroir pour livrer le village. [Guide illustré et commandes](docs/TERRES-SAUVAGES.md).
+
+![Le port d’Astéria, en jeu](docs/baie-quai.jpg)
+
+On peut aussi quitter le chemin, planter un drapeau, construire une ferme, préparer ses outils sur un établi 3 × 3, éclairer sa maison ou voler en créatif. Le pouce gauche dirige le personnage. Glisse pour regarder, touche une face pour poser un bloc et maintiens le doigt pour miner.
+
+**Bâtir un village** ouvre la vallée : trois bâtiments à construire sur le
 terrain, des habitants qui s'y déplacent, des cultures, des réserves et des échanges.
 La maison abrite, la serre produit, le dépôt augmente le stockage. Les expéditions
 font manipuler cargaisons, itinéraires anglais parlés, strates géologiques, canaux
@@ -56,6 +62,8 @@ Pour tester le navigateur, installer Chrome. Pour le second moteur, exécuter `n
 node test-browser.cjs http://localhost:8767/ chrome
 node test-browser.cjs http://localhost:8767/ webkit
 node test-journey.cjs http://localhost:8767/
+node test-wilds-browser.cjs chrome http://localhost:8767/
+node test-wilds-browser.cjs webkit http://localhost:8767/
 node test-ember.cjs chrome http://localhost:8767/
 node test-ember.cjs webkit http://localhost:8767/
 node test-builder.cjs chrome http://localhost:8767/
@@ -67,6 +75,7 @@ node test-builder.cjs webkit http://localhost:8767/
 | Module | Responsabilité |
 |---|---|
 | content/*.json, content.cjs | données éditables et génération du script de contenu. Les positions de l’encyclopédie sont des identifiants de sauvegarde ; ajouter les nouvelles questions en fin de liste |
+| wilds.js, explore.js, gear.js, harbour.js | terrain procédural, circuit, faune, carte, cultures, objets en main, établi et bateau |
 | shapes.js, builder.js | formes solides, collisions, palette, motifs, chantiers et nouveaux lieux |
 | data.js, profiles.js | état, recettes, validation des imports, sauvegarde et profils |
 | engine.js, tablet.js, batching.js | terrain et collisions, mouvement, joystick, distance de rendu, regroupement de géométries |
@@ -76,7 +85,7 @@ node test-builder.cjs webkit http://localhost:8767/
 | build.cjs, worker.js, manifest.webmanifest | distribution statique, cache par contenu et installation |
 | test-*.cjs, TESTING.md | scénarios automatisés, résultats et validation restante |
 
-Le monde brut de 80 × 80 est encore résident en mémoire CPU. Les maillages GPU sont créés et libérés selon la position et le profil graphique. La sauvegarde garde les changements par rapport au terrain initial.
+Les données du village de 80 × 80 restent en mémoire. Les régions sauvages voisines sont générées et évincées pendant les déplacements. Les maillages GPU sont créés et libérés selon la position et le profil graphique. La sauvegarde garde les changements par rapport au terrain initial.
 
 ## Publier une mise à jour
 

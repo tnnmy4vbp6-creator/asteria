@@ -7,6 +7,8 @@ const voyageSubjects = {
   culture: { label: 'Culture générale', npc: 'selene' },
 };
 const blockWords = {
+  252:'gold ore',253:'gold block',254:'clay',255:'mossy stone',
+  247:'copper ore',248:'wire',249:'switch',250:'lamp',251:'switch',
   1: 'grass',
   2: 'soil',
   3: 'stone',
@@ -29,6 +31,13 @@ const blockWords = {
   23: 'bed',
 };
 const fieldLessons = {
+  goldOre:['L’or dans la roche','L’or peut former des filons dans la roche. On peut le marteler en feuilles très fines pour décorer des objets.'],
+  clay:['La poterie','L’argile humide se modèle facilement. Après séchage, la cuisson la transforme en céramique.'],
+  moss:['Les mousses','Ces petites plantes n’ont pas de fleurs. Elles se reproduisent notamment grâce à des spores.'],
+  mirror:['En miroir','Les caisses se font face à la même distance de la ligne jaune. Cette ligne est un axe de symétrie.'],
+  copperOre:['Le cuivre','Le cuivre conduit bien le courant électrique. En anglais, cuivre se dit « copper ».'],
+  light:['Un chemin pour le courant','Le cuivre est conducteur. Dans le jeu, les blocs voisins représentent un câble complet. Dans une vraie lampe, le courant a besoin d’une boucle fermée.'],
+  carrot:['La carotte','La partie orange de la carotte est une racine. Elle pousse dans le sol.'],
   wood: [
     'Le bois',
     'Une bûche se dit « a log » en anglais. Dans la recette du jeu, deux bûches donnent huit planches.',

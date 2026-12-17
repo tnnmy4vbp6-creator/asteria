@@ -1,5 +1,16 @@
 # Versions
 
+## 3.1.0 — La lumière de la baie
+
+- L’exploration continue au-delà du village avec des grottes, des reliefs, de nouvelles forêts, un camp équipé, un drapeau et des passages rapides.
+- Ilda confie une mission en plusieurs étapes. Extraire du cuivre, préparer deux lots, bâtir un circuit, voir le phare se rallumer puis répartir les provisions sur un bateau en 3D.
+- La barre d’objets accepte les échanges par toucher et par glissement. L’outil tenu suit la marche et les coups. Les fissures, l’aperçu et le survol créatif facilitent la construction.
+- Le jeu propose 34 recettes dont 19 plans à reproduire sur une grille 3 × 3. Le four, les conducteurs, les lampes, la culture en pleine terre et les rôdeurs servent aussi en exploration libre.
+- La baie ajoute 29 textures créditées et trois messages vocaux en français. Le village conserve ses sauvegardes. Une partie illisible ne remplace plus la dernière sauvegarde valide.
+- Les régressions couvrent notamment les doubles appuis, le geste après un glisser-déposer, les arbres au bord des cavernes et la scène visible après rotation d’écran.
+
+[Guide de la baie](docs/TERRES-SAUVAGES.md) · [Vérifications](TESTING.md)
+
 ## 3.0.0 — La vallée des inventeurs
 
 - Troisième monde de 80 × 80 blocs, avec maison, serre, dépôt, port, forêt, galerie

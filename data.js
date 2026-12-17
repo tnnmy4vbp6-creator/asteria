@@ -20,6 +20,7 @@ function freshState() {
   return {
     version: 2,
     living: freshLivingState(),
+    wilds: freshWilds(),
     restoration:{site:null,started:false,stage:0,pieces:[Array(6).fill(0),Array(4).fill(0),Array(3).fill(0)],tries:[0,0,0],hints:[0,0,0],reward:false},
     builder: { active:false, material:'plank', shape:'cube', rotation:0, pattern:'single', width:3, depth:3, height:3, mirror:false, supplied:false, completed:[], sites:null, project:-1 },
     ember: { active: false, bridge: 0, cooled: false, route: 0, hits: 0, charged: false, assisted: true, edits: {} },
@@ -83,6 +84,7 @@ function validSave(s) {
     return !!(
       s &&
       s.version === 2 &&
+      (s.wilds===undefined || validWilds(s.wilds)) &&
       (s.living===undefined||validLiving(s.living)) &&
       !(s.living?.active && s.ember?.active) &&
       (s.restoration===undefined||validRestoration(s.restoration)) &&
@@ -96,6 +98,7 @@ function validSave(s) {
         Object.entries(s.ember.edits).every(([k,v]) => int(+k,192000) && (v===0 || BUILD_MATERIALS.some(m=>m.id===v) || (Number.isInteger(v)&&v>=39&&v<BUILD_LIMIT))))) &&
       (s.voyageGuide === undefined || typeof s.voyageGuide === 'boolean') &&
       obj(s.player) &&
+      Math.abs(s.player.x) <= WILD_LIMIT && Math.abs(s.player.z) <= WILD_LIMIT &&
       ['x', 'y', 'z', 'yaw', 'pitch'].every((k) =>
         Number.isFinite(s.player[k]),
       ) &&
@@ -111,7 +114,7 @@ function validSave(s) {
         (obj(s.practice) &&
           Object.entries(s.practice).every(
             ([id, p]) =>
-              (/^living:(building|cargo|forest|fossils|volcano|grammar|night)$/.test(id) || ['mill-flow', 'cargo','batch','ember:bridge','ember:forge','ember:route','ember:grammar','ember:science','ember:problem'].includes(id) || /^build:[0-5]$/.test(id) || /^rest:[0-2]$/.test(id) ||
+              (/^wild:(power|forge|pattern|grow|load)$/.test(id) || /^living:(building|cargo|forest|fossils|volcano|grammar|night)$/.test(id) || ['mill-flow', 'cargo','batch','ember:bridge','ember:forge','ember:route','ember:grammar','ember:science','ember:problem'].includes(id) || /^build:[0-5]$/.test(id) || /^rest:[0-2]$/.test(id) ||
                 VOYAGES.some(v => v.steps.some(step => id === 'v:' + v.id + ':' + step.subject)) ||
                 /^k:\d+$/.test(id) ||
                 (id.startsWith('p:') &&
@@ -206,7 +209,7 @@ try {
   loadNotice =
     'La sauvegarde locale est indisponible. Tu peux exporter ta partie depuis le menu.';
 }
-let saveTimer;
+let saveTimer, saveWarning=false;
 function saveGame(show = true) {
   if (replacingSave) return;
   if(typeof living !== 'undefined' && living && player) S.living.pose={x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch};
@@ -220,7 +223,15 @@ function saveGame(show = true) {
     };
   }
   try {
+    // Never replace a playable save with a file that cannot be read back.
+    if (!validSave(S)) {
+      if ((show || !saveWarning) && typeof toast === 'function')
+        toast('Sauvegarde interrompue. La dernière partie valide est conservée.');
+      saveWarning=true;
+      return;
+    }
     localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+    saveWarning=false;
     if (show && $('saveIndicator')) {
       $('saveIndicator').style.opacity = 1;
       clearTimeout(saveTimer);
@@ -230,8 +241,9 @@ function saveGame(show = true) {
       );
     }
   } catch (e) {
-    if (show && typeof toast === 'function')
-      toast('Sauvegarde locale impossible : exporte ta partie depuis le menu.');
+    if ((show || !saveWarning) && typeof toast === 'function')
+      toast('Mémoire indisponible. Exporte ta partie depuis le menu.');
+    saveWarning=true;
   }
 }
 function has(cost) {
@@ -247,13 +259,13 @@ function give(items) {
   updateTool();
 }
 function updateTool() {
-  S.tool = S.inv.ironpick ? 3 : S.inv.stonepick ? 2 : S.inv.woodpick ? 1 : 0;
+  S.tool = S.inv.crystalpick?4:S.inv.ironpick ? 3 : S.inv.stonepick ? 2 : S.inv.woodpick ? 1 : 0;
 }
 function canCraft(r) {
   return (
     has(r.cost) &&
     (!r.tool || S.tool >= r.tool) &&
-    (!r.furnace || S.inv.furnace || Object.values(S.edits).includes(13))
+    (!r.furnace || ownsItem('furnace') || nearWildForge())
   );
 }
 function craft(r) {
@@ -268,7 +280,7 @@ function craft(r) {
 function ownsItem(k) {
   return (
     (S.inv[k] || 0) > 0 ||
-    (k === 'furnace' && Object.values(S.edits).includes(13))
+    (k === 'furnace' && (Object.values(S.edits).includes(13) || Object.values(S.wilds.edits).some(c=>Object.values(c).includes(13))))
   );
 }
 function questReady(n) {
@@ -283,6 +295,7 @@ function itemName(k) {
   return ITEMS[k]?.name || k;
 }
 function itemIcon(k) {
+  if(typeof pixelIcon==='function'&&typeof atlas!=='undefined'){const rendered=pixelIcon(k);if(rendered)return rendered;}
   let i = ITEMS[k] || ITEMS.wood;
   return `<span class="item-icon" style="color:${i.color || 'inherit'}">${i.icon}</span>`;
 }

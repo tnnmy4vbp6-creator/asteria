@@ -106,7 +106,7 @@ const [engine = 'chrome', url = 'http://localhost:8775/'] =
       models: sceneryReport.models,
       placements: sceneryReport.placements,
     }));
-    assert.equal(assets.models, 30);
+    assert.equal(assets.models, 32);
     await layout();
     for (const size of [
       { width: 844, height: 390 },
