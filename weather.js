@@ -3,7 +3,13 @@ function weatherAt(time, x, z) {
   const day = Math.floor(time / 720);
   const start = 165 + ((day * 47) % 180);
   const age = (time % 720) - start;
-  if (age < 0 || age >= 105 || x >= 55) return '';
+  if (age < 0 || age >= 105) return '';
+  if (typeof wildCore==='function'&&!wildCore(x,z)) {
+    const biome=wildColumn(Math.floor(x),Math.floor(z),S.wilds.seed).biome;
+    if(biome==='Dunes ambrées')return '';
+    return ['Cimes d’opale','Taïga bleue'].includes(biome)?'Neige':'Pluie';
+  }
+  if(x>=55)return '';
   return z < 22 && x < 54 ? 'Neige' : 'Pluie';
 }
 

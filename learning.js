@@ -1,5 +1,10 @@
 const dayMs = 86400000;
 const skillNames = {
+  'wild:load': 'Symétrie · Charger la navette',
+  'wild:power': 'Sciences · Alimenter un phare',
+  'wild:forge': 'Calcul · Fabriquer des conducteurs',
+  'wild:pattern': 'Repérage · Assembler un outil',
+  'wild:grow': 'Sciences · Faire pousser une récolte',
   'ember:bridge': 'Mathématiques · Le pont de braise',
   'ember:forge': 'Logique · Refroidir la forge',
   'ember:route': 'Anglais · Les points cardinaux',
@@ -86,7 +91,7 @@ function parentPanel() {
       ' min de jeu actif · ' +
       S.stats.crafted +
       ' fabrications · ' +
-      (S.learned.length + (S.living?.discoveries.length||0)) +
+      (S.learned.length + (S.living?.discoveries.length||0)+S.journal.filter(k=>k.startsWith('terrain:')).length) +
       ' découvertes de culture générale.</p>' +
       (topics.length ? '<h3>Les commandes du village</h3><ul>'+topics.join('')+'</ul>' : '') +
       (list.length

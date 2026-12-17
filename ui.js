@@ -81,6 +81,7 @@ function modal(title, eyebrow, html) {
   $('modalBody').innerHTML =
     `<div class="modal-head"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2></div><button class="close" id="modalClose" aria-label="Fermer">×</button></div><div class="modal-content">${html}</div>`;
   $('modalClose').onclick = closeModal;
+  $('modalBody').scrollTop=0;
   $('modalClose').focus();
   return modalToken;
 }
@@ -194,6 +195,8 @@ function updateHUD() {
   }
   if (typeof ember !== 'undefined' && ember) { n = emberHUD(); distance = Math.round(Math.hypot(n.x-player.pos.x,n.z-player.pos.z)); }
   if(typeof living!=='undefined'&&living){n=livingHUD();distance=Math.round(Math.hypot(n.x-player.pos.x,n.z-player.pos.z));}
+  if(!world.wildChunks&&$('boardBoat'))$('boardBoat').hidden=true;
+  if(world.wildChunks&&typeof exploreHUD==='function'){const wild=exploreHUD();if(wild){n=wild;distance=Math.round(Math.hypot(n.x-player.pos.x,n.z-player.pos.z));}}
   let angle = ((((player.yaw * 180) / Math.PI) % 360) + 360) % 360;
   $('compassDir').textContent =
     angle < 45 || angle > 315
@@ -215,7 +218,7 @@ function updateHUD() {
     $('hotbar').innerHTML = S.hotbar
       .map(
         (k, i) =>
-          `<button class="slot ${i === S.selected ? 'selected' : ''}" data-slot="${i}" aria-label="Emplacement ${i + 1} : ${itemName(k)}, ${S.inv[k] || 0}"><span class="key">${i + 1}</span>${itemIcon(k)}<span class="count">${k === 'pickaxe' ? ['Main', 'Bois', 'Pierre', 'Fer'][S.tool] : S.creative && PLACE[k] ? '∞' : S.inv[k] || 0}</span></button>`,
+          `<button class="slot ${i === S.selected ? 'selected' : ''}" data-slot="${i}" aria-label="Emplacement ${i + 1} : ${itemName(k)}, ${S.inv[k] || 0}"><span class="key">${i + 1}</span>${itemIcon(k)}<span class="count">${k === 'pickaxe' ? ['Main', 'Bois', 'Pierre', 'Fer','Cristal'][S.tool] : S.creative && PLACE[k] ? '∞' : S.inv[k] || 0}</span></button>`,
       )
       .join('');
     document
@@ -227,7 +230,7 @@ function updateHUD() {
   if(typeof restorationHUD==='function')restorationHUD();
   let v = new THREE.Vector3(
       n.x + 0.5,
-      world.heights[n.x + n.z * VW] + 5,
+      terrainHeight(world,n.x,n.z) + 5,
       n.z + 0.5,
     ).project(camera),
     wp = $('waypoint');
@@ -255,6 +258,7 @@ function selectSlot(i) {
 let mapImage = null;
 function drawMap(canvas, large = false) {
   if(typeof living!=='undefined'&&living){drawLivingMap(canvas);return;}
+  if(world.wildChunks&&!large&&typeof drawWildMap==='function'&&(!wildCore(player.pos.x,player.pos.z)||S.wilds.marker||S.wilds.guide)){drawWildMap(canvas);return;}
   if (typeof ember !== 'undefined' && ember) { drawEmberMap(canvas,large); return; }
   let g = canvas.getContext('2d'),
     w = canvas.width,
@@ -390,15 +394,15 @@ function drawMap(canvas, large = false) {
 }
 function inventory(tab = 'craft') {
   activeTab = tab;
-  let items = Object.entries(S.inv).filter(([k, n]) => ITEMS[k] && n > 0);
+  let items = Object.entries(S.inv).filter(([k, n]) => ITEMS[k] && n > 0).sort(([a],[b])=>itemName(a).localeCompare(itemName(b),'fr'));
   modal(
     'L’atelier de l’explorateur',
     'INVENTAIRE & FABRICATION',
     `<div class="tabs"><button id="craftTab" class="${tab === 'craft' ? 'active' : ''}">Fabrication</button><button id="buildTab" class="${tab === 'build' ? 'active' : ''}">Sac & équipement</button><button id="tradeTab" class="${tab === 'trade' ? 'active' : ''}">Marché du village</button></div>${
       tab === 'craft'
-        ? `<button class="secondary" id="workshopLesson">Préparer une commande de maths</button><div class="two-col"><div><h3>Tes matériaux</h3><div class="inventory">${items.map(([k, n]) => `<div class="inv-item">${itemIcon(k)}<small>${itemName(k)}</small><b>${n}</b></div>`).join('')}</div><p class="muted">La meilleure pioche fabriquée s’équipe automatiquement. Les outils ne se cassent pas.</p></div><div><h3>Le livre des recettes</h3>${RECIPES.map((r, i) => `<div class="recipe"><div class="name">${ITEMS[r.out].icon} ${r.n} × ${itemName(r.out)}</div><p>${r.desc}</p><div class="cost">${costHTML(r.cost)}${r.furnace && !S.inv.furnace && !Object.values(S.edits).includes(13) ? '<br><span class="missing">Un four est nécessaire</span>' : ''}</div><button class="secondary" data-craft="${i}" ${canCraft(r) ? '' : 'disabled'} style="margin-top:10px">Fabriquer</button>${canCraft(r) && Object.entries(r.cost).every(([k,n]) => (S.inv[k] || 0) >= 2*n) ? ` <button class="secondary" data-batch="${i}">Préparer 2 lots</button>` : ''}</div>`).join('')}</div></div>`
+        ? `<button class="secondary" id="workshopLesson">Préparer une commande de maths</button><div class="two-col"><div><h3>Tes matériaux</h3><div class="inventory">${items.map(([k, n]) => `<div class="inv-item">${itemIcon(k)}<small>${itemName(k)}</small><b>${n}</b></div>`).join('')}</div><p class="muted">La meilleure pioche est automatique. Équipe une hache pour couper ou une pelle pour creuser. Les outils sont durables.</p></div><div><h3>Le livre des recettes</h3>${RECIPES.map((r, i) => `<div class="recipe"><div class="name">${itemIcon(r.out)} ${r.n} × ${itemName(r.out)}</div><p>${r.desc}</p><div class="cost">${costHTML(r.cost)}${r.furnace && !ownsItem('furnace') && !nearWildForge() ? '<br><span class="missing">Un four est nécessaire</span>' : ''}</div><button class="secondary" data-craft="${i}" ${canCraft(r) ? '' : 'disabled'} style="margin-top:10px">Fabriquer</button>${canCraft(r) && Object.entries(r.cost).every(([k,n]) => (S.inv[k] || 0) >= 2*n) ? ` <button class="secondary" data-batch="${i}">Préparer 2 lots</button>` : ''}</div>`).join('')}</div></div>`
         : tab === 'build'
-          ? `<p>Clique sur un objet pour l’équiper dans l’emplacement actuellement sélectionné (${S.selected + 1}). La nourriture peut être mangée directement.</p><div class="inventory">${items.map(([k, n]) => `<button class="inv-item" data-equip="${k}">${itemIcon(k)}<small>${itemName(k)}</small><b>${n}</b></button>`).join('')}</div><div id="itemAction" style="margin-top:18px"></div>`
+          ? `<p>Touche un objet pour l’équiper.</p><div class="inventory">${items.map(([k, n]) => `<button class="inv-item" data-equip="${k}">${itemIcon(k)}<small>${itemName(k)}</small><b>${n}</b></button>`).join('')}</div><div id="itemAction" style="margin-top:18px"></div>`
           : `<p>Les émeraudes gagnées en explorant et en aidant les gardiens servent aux échanges. Aucune monnaie réelle.</p><div class="banner">Le marché est accessible quand tu es près du village.</div><div class="two-col">${[
               { cost: { emerald: 1 }, gain: { apple: 3 } },
               { cost: { emerald: 1 }, gain: { seed: 6 } },
@@ -420,6 +424,10 @@ function inventory(tab = 'craft') {
               .join('')}</div>`
     }`,
   );
+  if(world.wildChunks&&typeof openWorkbench==='function'){
+    const btn=document.createElement('button');btn.className='secondary';btn.id='manualCraft';btn.textContent='Établi · 3 × 3';btn.onclick=openWorkbench;$('modalBody').querySelector('.tabs').prepend(btn);
+  }
+  if(tab==='build'&&typeof gearBar==='function')gearBar();
   if ($('workshopLesson')) $('workshopLesson').onclick = () => {
     const job = nextJob('calcul');
     if (job) { S.voyageGuide=true; doJob(job.v,job.s); }
@@ -445,20 +453,7 @@ function inventory(tab = 'craft') {
     (b) =>
       (b.onclick = () => {
         let k = b.dataset.equip;
-        $('itemAction').innerHTML =
-          `<div class="row"><b>${itemName(k)}</b>${['bread', 'apple'].includes(k) ? '<button class="primary" id="eatItem">Manger</button>' : ''}<button class="secondary" id="equipItem">Équiper dans la case ${S.selected + 1}</button></div>`;
-        $('equipItem').onclick = () => {
-          S.hotbar[S.selected] = k;
-          saveGame(false);
-          closeModal();
-          updateHUD();
-          toast(itemName(k) + ' équipé.');
-        };
-        if ($('eatItem'))
-          $('eatItem').onclick = () => {
-            eat(k);
-            inventory('build');
-          };
+        chooseGearItem(k);
       }),
   );
   let trades = [
@@ -519,6 +514,10 @@ function quests() {
   portalCard.innerHTML = '<h3>Au-delà du portail</h3><p>Les Îles de braise : construis un pont, réveille la forge et libère le dragon.</p><button class="primary" id="questEmber">Explorer les Îles de braise</button>';
   $('modalBody').querySelector('.modal-content').prepend(portalCard);
   $('questEmber').onclick = emberIntro;
+  if(typeof lighthouseBook==='function'){
+    const card=document.createElement('article');card.className='quest-card';card.innerHTML='<h3>Le phare des lucioles</h3><p>Explore la baie, équipe-toi et invente un circuit qui fonctionne.</p><div class="row"><button id="questBay" class="primary">La mission d’Ilda</button><button id="questWildMap" class="secondary">Carte des terres sauvages</button><button id="questLiving" class="secondary">Bâtir un village</button></div>';
+    $('modalBody').querySelector('.modal-content').prepend(card);$('questBay').onclick=lighthouseBook;$('questWildMap').onclick=wildAtlas;$('questLiving').onclick=enterLiving;
+  }
   if ($('visitTemple')) $('visitTemple').onclick = visitTemple;
   document.querySelectorAll('[data-track]').forEach(
     (b) =>
@@ -535,6 +534,7 @@ function quests() {
   );
 }
 function showMap() {
+  if(world.wildChunks&&(!wildCore(player.pos.x,player.pos.z)||S.wilds.guide||S.wilds.marker)){wildAtlas();return;}
   if(typeof living!=='undefined'&&living){livingJournal();return;}
   if (typeof ember !== 'undefined' && ember) {
     modal('Les Îles de braise', 'CARTE DE L’EXPÉDITION', '<canvas id="largeMap" class="map-large" width="640" height="640" aria-label="Carte des Îles de braise"></canvas><p>Le portail de retour est au sud. Traverse le pont vers la forge, puis rejoins les balises à l’est et la forteresse au nord. Le cercle turquoise indique ton prochain objectif.</p>');
@@ -546,6 +546,9 @@ function showMap() {
     `<canvas id="largeMap" class="map-large" width="640" height="640" aria-label="Carte du monde. La mine aux cristaux se trouve au nord-ouest, en haut à gauche."></canvas><div class="map-legend"><span>◆ Gardiens</span><span>▲ Ta position</span><span>● Entrée de la mine</span><span>Nord : montagnes</span><span>Est : désert</span></div><p><b>Mine · cristaux bruts</b> — Depuis le village, monte vers le nord puis rejoins la colline à gauche du portail. Entre par l’ouverture au sud de la colline. Les blocs bleutés se trouvent à droite dans la galerie. Une pioche en fer permet de les récolter.</p><p class="muted">Le pont de Nora traverse la rivière à l’est.</p>`,
   );
   drawMap($('largeMap'), true);
+  if(typeof wildAtlas==='function'){
+    const link=document.createElement('button');link.className='primary';link.id='wideAtlasLink';link.textContent='Voir les terres sauvages';link.onclick=wildAtlas;$('modalBody').querySelector('.modal-content').prepend(link);
+  }
   if (restoration) {
     const go=document.createElement('button');go.className='primary';go.textContent='Aider le hameau des deux rives';go.onclick=restorationIntro;
     $('modalBody').querySelector('.modal-content').append(go);
@@ -1139,6 +1142,9 @@ function chestUI(t) {
 function interact() {
   if (paused || !playing) return;
   let o = nearObject;
+  if(o?.kind==='ranger'){lighthouseBook();return;}
+  if(o?.type==='wisp'){repelWisp(o);return;}
+  if(!o&&typeof wildInteract==='function'&&wildInteract(target))return;
   if(o?.kind==='living'){livingInteract(o.id);return;}
   if(o?.kind==='builder'){o.action();return;}
   if(o?.kind==='restoration'){o.action();return;}
@@ -1341,7 +1347,7 @@ function guide() {
   modal(
     'Bienvenue, explorateur',
     'LES PREMIERS PAS',
-    `<div class="two-col"><div><h3>Ta première aventure</h3><p>1. Avance vers le village et parle aux habitants avec <kbd>E</kbd>.<br>2. Maintiens le clic sur une bûche pour récolter du bois.<br>3. Ouvre <kbd>I</kbd>, fabrique des planches, des bâtons puis une pioche.<br>4. Extrais de la pierre, améliore tes outils et aide les cinq gardiens.</p><p>La meilleure pioche s’utilise automatiquement. Pour le fer, il faut une pioche en pierre. Pour les cristaux, une pioche en fer.</p><h3>Construis ton refuge</h3><p>Choisis un bloc avec les touches <kbd>1</kbd> à <kbd>8</kbd>, puis fais un clic droit ou appuie sur <kbd>B</kbd> pour le poser. Dans le sac, tu peux choisir les objets de la barre.</p></div><div><h3>Les commandes</h3><div class="requirements"><span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> : déplacements</span><span><kbd>↑ ↓</kbd> : avancer / reculer · <kbd>← →</kbd> : tourner</span><span>Souris : regarder après un clic dans le monde</span><span>Glisser le doigt ou la souris : regarder sans capture</span><span><kbd>Espace</kbd> : sauter · <kbd>Maj</kbd> : courir</span><span><kbd>E</kbd> : parler, ouvrir, planter, arroser</span><span><kbd>I</kbd> : fabrication et sac · <kbd>J</kbd> : quêtes</span><span><kbd>M</kbd> : carte · <kbd>L</kbd> : carnet</span><span><kbd>Échap</kbd> : menu / libérer la souris</span></div><p>Sur écran tactile, utilise les boutons et glisse au centre pour regarder. Maintiens ⛏ pour miner.</p><p class="muted">La partie se sauvegarde sur cet appareil. Le menu permet aussi de l’exporter. Une erreur dans une épreuve ne retire aucun objet ni point.</p></div></div><button class="primary" id="guideClose">J’ai compris</button>`,
+    `<div class="two-col"><div><h3>La lumière de la baie</h3><p>Choisis <b>Explorer les terres sauvages</b>. Touche Ilda, sous le toit du camp, puis écoute sa mission. Ouvre la carte pour passer de la galerie au four et au phare. Une fois la lumière revenue, monte à bord pour aider le village.</p><p>Dans le sac, touche un objet puis sa case, ou fais glisser son image. À l’établi, pose tes matériaux sur le modèle. Tu peux aussi le masquer pour essayer de mémoire.</p><h3>Ta première aventure au village</h3><p>1. Avance vers le village et parle aux habitants avec <kbd>E</kbd>.<br>2. Maintiens le clic sur une bûche pour récolter du bois.<br>3. Ouvre <kbd>I</kbd>, fabrique des planches, des bâtons puis une pioche.<br>4. Extrais de la pierre, améliore tes outils et aide les cinq gardiens.</p><p>La meilleure pioche s’utilise automatiquement. Pour le fer, il faut une pioche en pierre. Pour les cristaux, une pioche en fer.</p><h3>Construis ton refuge</h3><p>Choisis un bloc avec les touches <kbd>1</kbd> à <kbd>8</kbd>, puis fais un clic droit ou appuie sur <kbd>B</kbd> pour le poser. Dans le sac, tu peux choisir les objets de la barre.</p></div><div><h3>Les commandes</h3><div class="requirements"><span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> : déplacements</span><span><kbd>↑ ↓</kbd> : avancer / reculer · <kbd>← →</kbd> : tourner</span><span>Souris : regarder après un clic dans le monde</span><span>Glisser le doigt ou la souris : regarder sans capture</span><span><kbd>Espace</kbd> : sauter · <kbd>Maj</kbd> : courir</span><span><kbd>E</kbd> : parler, ouvrir, planter, arroser</span><span><kbd>I</kbd> : fabrication et sac · <kbd>J</kbd> : quêtes</span><span><kbd>M</kbd> : carte · <kbd>L</kbd> : carnet</span><span><kbd>Échap</kbd> : menu / libérer la souris</span></div><p>Sur écran tactile, glisse pour regarder. Dans le monde principal, touche brièvement une face pour y poser un bloc ou garde le doigt immobile pour le miner. Les boutons ⛏ et ＋ restent disponibles. En créatif, touche Vol ou V, puis ↑ ou Espace pour monter et ↓ ou Maj pour descendre.</p><p class="muted">La partie se sauvegarde sur cet appareil. Le menu permet aussi de l’exporter. Une erreur dans une épreuve ne retire aucun objet ni point.</p></div></div><button class="primary" id="guideClose">J’ai compris</button>`,
   );
   $('guideClose').onclick = closeModal;
 }
@@ -1388,13 +1394,15 @@ function settings() {
     S.time = Math.floor(S.time / 720) * 720 + 350;
     closeModal();
     saveGame(false);
-    toast('Le soir tombe. Les veilleurs sortent près de la mine et au sud du village.');
+    toast(world.wildChunks&&!wildCore(player.pos.x,player.pos.z)?'La nuit arrive. Pose une torche pour tenir les rôdeurs à distance.':'Le soir tombe. Les veilleurs sortent près de la mine et au sud du village.');
   };
+  if(world.wildChunks){$('respawn').textContent='Retour au village';if(S.wilds.camp){const c=document.createElement('button');c.id='returnCamp';c.className='secondary';c.textContent='Retour au lit';c.onclick=()=>{if(!campReturn())toast('Ce lit a été déplacé.');};$('respawn').after(c);}}
   $('parentMenu').onclick = parentPanel;
   $('resume').onclick = closeModal;
   $('guide').onclick = guide;
   $('mapMenu').onclick = showMap;
   $('respawn').onclick = () => {
+    if(world.wildChunks){goWild(0);return;}
     spawn();
     closeModal();
   };
@@ -1428,7 +1436,7 @@ function modalConfirm(title, text, callback) {
 }
 function exportSave() {
   saveGame(false);
-  let blob = new Blob([JSON.stringify(S, null, 2)], {
+  let blob = new Blob([JSON.stringify(S)], {
       type: 'application/json',
     }),
     url = URL.createObjectURL(blob),
@@ -1443,6 +1451,6 @@ function credits() {
   modal(
     'Un monde pour apprendre',
     'À PROPOS D’ASTÉRIA',
-    `<p>Astéria est une aventure indépendante de construction et de découverte, inspirée du genre des jeux de blocs. Elle n’est ni un produit Minecraft, ni un jeu officiel de Mojang ou Microsoft.</p><p>Le moulin et le village sont créés pour Astéria. Les décors du hameau, outils, cultures et végétaux viennent des packs Nature Kit et Survival Kit de Kenney ; les boutons et sons utilisent Game Icons et Interface Sounds. Ces quatre packs sont sous CC0. <a href="./assets/kenney-manifest.json">Inventaire des fichiers et sources</a>. Le modèle, les animations et la tenue des veilleurs viennent du pack Animated Characters 1 de Kenney (<a href="./licenses/Kenney-characters.txt">licence CC0</a>). Le renard est signé PixelMannen, tomkranis, AsoboStudio et scurest (<a href="./licenses/Fox.md">licences et adaptations</a>). La musique Port Town Loop est de beardalaxy (CC0). Les textures et bruitages de Minetest Game sont crédités dans les <a href="./licenses/Minetest-credits.md" target="_blank" rel="noopener">crédits des artistes</a>. Les conditions figurent dans les <a href="./licenses/Minetest-media.txt" target="_blank" rel="noopener">licences des médias</a>. Le moteur graphique utilise <b>Three.js r160</b>, sous licence MIT.</p><p>La vallée ajoute une maison, une serre et un dépôt fonctionnels, des échanges et 84 variantes de missions. Les voix françaises SIWIS et anglaises LJ Speech sont produites avec Piper ; <a href="./licenses/Voices.md">attributions des voix</a>. La lecture et la spatialisation utilisent <a href="./licenses/howler.txt">Howler.js (MIT)</a>, le manche tactile <a href="./licenses/nipplejs.txt">nipplejs (MIT)</a>. OR-Tools et NetworkX vérifient les données avant publication, sans service distant pendant le jeu.</p><p>La construction et l’exploration libres s’inspirent des principes présentés sur le <a href="https://www.minecraft.net/en-us/about-minecraft" target="_blank" rel="noopener">site officiel de Minecraft</a>. Le rendu s’appuie sur la <a href="https://threejs.org/docs/" target="_blank" rel="noopener">documentation de Three.js</a>.</p><p>Les règles de fabrication et le temps de croissance des plantes sont simplifiés pour le jeu. Ils ne représentent pas des procédés réels à reproduire.</p><p class="muted">Version 3.0.0 — Solo, trois mondes finis de 80 × 80 blocs. Pas de compte, pas de publicité, pas d’achat intégré. Le jeu n’envoie pas la progression à un serveur. La vallée inclut des narrations locales ; les autres lectures dépendent du navigateur et du système.</p>`,
+    `<p>Astéria est une aventure indépendante de construction et de découverte, inspirée du genre des jeux de blocs. Elle n’est ni un produit Minecraft, ni un jeu officiel de Mojang ou Microsoft.</p><p>Le moulin et le village sont créés pour Astéria. Les décors du hameau, outils, cultures et végétaux viennent des packs Nature Kit et Survival Kit de Kenney ; les boutons et sons utilisent Game Icons et Interface Sounds. Ces quatre packs sont sous CC0. <a href="./assets/kenney-manifest.json">Inventaire des fichiers et sources</a>. Le modèle, les animations et la tenue des veilleurs viennent du pack Animated Characters 1 de Kenney (<a href="./licenses/Kenney-characters.txt">licence CC0</a>). Le renard est signé PixelMannen, tomkranis, AsoboStudio et scurest (<a href="./licenses/Fox.md">licences et adaptations</a>). La musique Port Town Loop est de beardalaxy (CC0). Les textures et bruitages de Minetest Game sont crédités dans les <a href="./licenses/Minetest-credits.md" target="_blank" rel="noopener">crédits des artistes</a>. <a href="./assets/baie-manifest.json">Les 29 textures de la baie et leurs auteurs</a> complètent le décor et les outils. Les conditions figurent dans les <a href="./licenses/Minetest-media.txt" target="_blank" rel="noopener">licences des médias</a>. Le moteur graphique utilise <b>Three.js r160</b>, sous licence MIT.</p><p>La vallée ajoute une maison, une serre et un dépôt fonctionnels, des échanges et 84 variantes de missions. Les voix françaises SIWIS et anglaises LJ Speech sont produites avec Piper ; <a href="./licenses/Voices.md">attributions des voix</a>. La lecture et la spatialisation utilisent <a href="./licenses/howler.txt">Howler.js (MIT)</a>, le manche tactile <a href="./licenses/nipplejs.txt">nipplejs (MIT)</a>. OR-Tools et NetworkX vérifient les données avant publication, sans service distant pendant le jeu.</p><p>La construction et l’exploration libres s’inspirent des principes présentés sur le <a href="https://www.minecraft.net/en-us/about-minecraft" target="_blank" rel="noopener">site officiel de Minecraft</a>. Le rendu s’appuie sur la <a href="https://threejs.org/docs/" target="_blank" rel="noopener">documentation de Three.js</a>.</p><p>Les règles de fabrication et le temps de croissance des plantes sont simplifiés pour le jeu. Ils ne représentent pas des procédés réels à reproduire.</p><p class="muted">Version 3.1.0 — Solo, terres générées autour du village et deux chapitres de 80 × 80 blocs. Pas de compte, pas de publicité, pas d’achat intégré. Le jeu n’envoie pas la progression à un serveur. La vallée et la baie incluent des narrations locales. Les autres lectures dépendent du navigateur et du système.</p>`,
   );
 }

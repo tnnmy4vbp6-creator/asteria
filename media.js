@@ -9,6 +9,11 @@ const terrainSkins = {
   8: 'stone_brick',
   9: 'mineral_coal',
   10: 'mineral_iron',
+  13:['furnace_top','furnace_front','furnace_side'],
+  14:['chest_top','chest_front','chest_side'],
+  27:'aspen_wood',28:'pine_wood',33:'copper_block',
+  46:'mineral_gold',47:'gold_block',48:'clay',49:'mossycobble',
+  50:['pine_tree_top','pine_tree','pine_tree_top'],51:'pine_needles',
   15: 'snow',
   17: 'brick',
   22: 'cactus_side',
@@ -36,7 +41,7 @@ async function dressTerrain(texture) {
       const tile = (id - 1) * 3 + face,
         x = (tile % 16) * 16,
         y = Math.floor(tile / 16) * 16;
-      if (id === 9 || id === 10)
+      if (id === 9 || id === 10 || id===46)
         ctx.drawImage(images.get('stone'), x, y, 16, 16);
       if (id === 1 && face === 1)
         ctx.drawImage(images.get('dirt'), x, y, 16, 16);
@@ -50,6 +55,7 @@ async function dressTerrain(texture) {
     }
   }
   texture.needsUpdate = true;
+  if(typeof gearIcons!=='undefined'){gearIcons.clear();updateHUD.barKey=null;}
 }
 let villageMusic;
 function updateMusic(active) {

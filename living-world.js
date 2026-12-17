@@ -47,6 +47,7 @@ function livingMarker(id, name, label, x, z, color = 0xd9c586) {
   return o;
 }
 function enterLiving() {
+  if(player.flying)toggleFlight();
   if (living) {
     closeModal();
     livingJournal();
