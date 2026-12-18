@@ -401,7 +401,7 @@ const LEGEND_LESSONS = (() => {
       hints: [
         paid
           ? 'Retire le prix des achats de la somme donnée.'
-          : 'Additionne les pièces jusqu’au prix du pain.',
+          : 'Additionne les pièces jusqu’au prix du panier.',
         q
           ? `Les deux achats coûtent ${p + q} €. Pars de ce prix et compte jusqu’à ${paid}.`
           : paid
@@ -1003,35 +1003,38 @@ function lessonTitle(id) {
 
 // A child can retry without paying or losing a reward. Only completed attempts
 // rotate the variants. Keep the three counters usable by old and new profiles.
-function recordLegendLesson(id, correct, assisted, errors, now = Date.now()) {
+function recordLegendLesson(id, correct, now = Date.now()) {
   const state = S.legends.lessons[id];
+  const assisted = state.helped || state.mistakes > 0;
   if (correct && state.round < 1e8) {
     state.round++;
     if (assisted) {
       state.help = Math.min(1e8, state.help + 1);
-      if (errors >= 2) state.level = Math.max(1, state.level - 1);
+      if (state.mistakes >= 2) state.level = Math.max(1, state.level - 1);
     } else {
       state.solo = Math.min(1e8, state.solo + 1);
       if (state.solo % 3 === 0) state.level = Math.min(5, state.level + 1);
     }
   }
+  // The practice log counts every error. Only the first two affect difficulty.
+  state.mistakes = correct ? 0 : Math.min(2, state.mistakes + 1);
+  state.helped = !correct;
   recordPractice('legend:' + id, correct, now, (p) => {
     p.level = state.level;
     p.next = now + (!correct || assisted ? 600000 : [1, 2, 4, 7, 14][state.level - 1] * 86400000);
   });
 }
 
-// Returning to the journal must not turn a hinted attempt into a solo win.
-const lessonHelpSeen = new WeakSet();
-function legendLesson(id, onComplete = closeModal, back = closeModal) {
+function legendLesson(id, onComplete = closeModal, back = closeModal, onEarn = () => {}) {
   if (!LEGEND_LESSONS.ids.includes(id)) throw RangeError('Mission inconnue');
   const state = (S.legends.lessons[id] ??= { round: 0, solo: 0, help: 0, level: 1 });
   const v = state.round % 3,
     level = state.level,
     puzzle = LEGEND_LESSONS.create(id, level, v);
   const recent = S.practice['legend:' + id];
-  let errors = recent && recent.errorAt === recent.last ? 1 : 0;
-  let hints = 0,
+  state.mistakes ??= recent && recent.errorAt === recent.last ? 1 : 0;
+  state.helped ??= state.mistakes > 0;
+  let hints = state.mistakes || (state.helped && !puzzle.memory ? 1 : 0),
     solved = false,
     left = false,
     study = !!puzzle.memory;
@@ -1101,6 +1104,12 @@ function legendLesson(id, onComplete = closeModal, back = closeModal) {
     );
   if (puzzle.english) $('lessonEnglish').onclick = () => speak(puzzle.orders, 'en-GB');
 
+  function rememberHelp() {
+    if (state.helped) return;
+    state.helped = true;
+    saveGame(false);
+  }
+
   function render(focus) {
     stage.innerHTML = puzzle.render(moves, study);
     $('lessonCheck').disabled =
@@ -1117,7 +1126,7 @@ function legendLesson(id, onComplete = closeModal, back = closeModal) {
     if ($('lessonReplay'))
       $('lessonReplay').onclick = () => {
         study = true;
-        lessonHelpSeen.add(state);
+        rememberHelp();
         moves = [];
         history = [];
         render('#lessonStart');
@@ -1152,14 +1161,17 @@ function legendLesson(id, onComplete = closeModal, back = closeModal) {
     moves = [];
     render();
   };
-  function help(miss) {
-    if (!current() || solved) return;
-    lessonHelpSeen.add(state);
-    hints = Math.min(3, hints + 1);
+  function showHint(miss) {
     feedback.textContent =
       (miss ? 'Essaie encore. ' : '') + (puzzle.hints[hints - 1] ?? puzzle.explain);
     $('lessonHint').textContent = hints === 1 ? 'Indice 2' : 'Explication';
     $('lessonHint').disabled = hints === 3;
+  }
+  function help(miss) {
+    if (!current() || solved) return;
+    rememberHelp();
+    hints = Math.min(3, hints + 1);
+    showHint(miss);
     if (miss) $('lessonCheck').disabled = true;
     feedback.scrollIntoView?.({ block: 'nearest' });
   }
@@ -1167,15 +1179,15 @@ function legendLesson(id, onComplete = closeModal, back = closeModal) {
   $('lessonCheck').onclick = () => {
     if (!current() || solved || $('lessonCheck').disabled) return;
     if (!puzzle.check(moves)) {
-      errors++;
-      recordLegendLesson(id, false, true, errors);
+      recordLegendLesson(id, false);
       sfx('wrong');
       help(true);
       return;
     }
     solved = true;
-    recordLegendLesson(id, true, !!errors || lessonHelpSeen.has(state), errors);
-    lessonHelpSeen.delete(state);
+    // Include the reward in the same save as the victory, before leaving feedback.
+    onEarn();
+    recordLegendLesson(id, true);
     sfx('success');
     for (const b of stage.querySelectorAll('button')) b.disabled = true;
     root.classList.add('ls-solved');
@@ -1186,5 +1198,6 @@ function legendLesson(id, onComplete = closeModal, back = closeModal) {
     $('lessonRead').textContent = '♪ Explication';
     $('lessonNext').focus();
   };
+  if (hints) showHint(false);
   render();
 }

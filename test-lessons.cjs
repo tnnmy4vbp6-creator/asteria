@@ -17,8 +17,8 @@ const ctx = vm.createContext({
   setTimeout() {},
   clearTimeout() {},
   localStorage: {
-    getItem() {
-      return null;
+    getItem(key) {
+      return saved && key === 'asteria-world-v2' ? JSON.stringify(saved) : null;
     },
     setItem(_, data) {
       saved = JSON.parse(data);
@@ -39,8 +39,12 @@ for (const f of [
 ])
   vm.runInContext(fs.readFileSync(f + '.js', 'utf8'), ctx, { filename: f + '.js' });
 run('S.settings.sound=false');
-const lessons = run('LEGEND_LESSONS'),
-  state = run('S');
+const lessons = run('LEGEND_LESSONS');
+let state = run('S');
+function reload() {
+  state = run('S = JSON.parse(localStorage.getItem(SAVE_KEY))');
+  assert(run('validSave(S)'), 'saved progress can reopen');
+}
 const ids = [
   'golem',
   'skeleton',
@@ -158,6 +162,7 @@ console.log(
 );
 
 const puzzle = (id, l = 1, v = 0) => lessons.create(id, l, v);
+assert.match(puzzle('brigand').hints[0], /panier/);
 assert(puzzle('brigand').check([1, 1, 1]), 'Other correct payments are valid');
 assert(!puzzle('brigand', 5).check([20, 10, 2, 2, 1]), 'Minimum number required at level five');
 assert(puzzle('witch', 2).check([3, 2, 2]), 'Order-independent ingredients');
@@ -188,11 +193,17 @@ console.log('PASS alternate solutions, wrong geometry, heat, light, money, mixtu
 const id = 'golem',
   key = 'legend:' + id;
 let back = 0;
+const earned = [];
+const initialCoins = state.legends.coins;
 const open = () =>
   ctx.legendLesson(
     id,
     () => wins++,
     () => back++,
+    () => {
+      earned.push(state.legends.lessons[id].round);
+      state.legends.coins++;
+    },
   );
 open();
 tap(get('lessonBack'), 'journal');
@@ -208,27 +219,71 @@ const fail = () => {
 };
 fail();
 assert(get('lessonFeedback').textContent.endsWith(p.hints[0]));
+assert.equal(saved.legends.lessons[id].mistakes, 1);
+tap(get('lessonBack'), 'journal after first error');
+reload();
+open();
 fail();
 assert(get('lessonFeedback').textContent.endsWith(p.hints[1]));
+assert.equal(saved.legends.lessons[id].mistakes, 2);
 fail();
 assert(get('lessonFeedback').textContent.endsWith(p.explain));
+assert.equal(saved.legends.lessons[id].mistakes, 2, 'adaptation count capped at two');
 assert.equal(state.practice[key].errors, 3);
 assert.equal(state.practice[key].next - state.practice[key].last, 600000);
+assert.deepEqual(earned, [], 'no reward for errors or hints');
+tap(get('lessonBack'), 'journal after multiple errors');
+reload();
+open();
 for (const i of p.solution) move(i, 'after hints');
 tap(get('lessonCheck'), 'verify');
-assert.deepEqual({ ...state.legends.lessons[id] }, { round: 16, solo: 15, help: 1, level: 4 });
+assert.deepEqual(earned, [15], 'earned once before the round increments');
+assert.equal(wins, 225, 'no navigation while reading feedback');
+assert.equal(saved.legends.coins, initialCoins + 1, 'reward already saved before Continue');
+assert.deepEqual(saved.legends.lessons[id], {
+  round: 16,
+  solo: 15,
+  help: 1,
+  level: 4,
+  mistakes: 0,
+  helped: false,
+});
+get('lessonCheck').click();
+tap(get('lessonNext'), 'continue');
+get('lessonNext').click();
+assert.deepEqual(earned, [15], 'repeated checks and Continue cannot award again');
+assert.equal(wins, 226);
 assert.equal(state.practice[key].level, 4);
 assert.equal(state.practice[key].next - state.practice[key].last, 600000);
 open();
 tap(get('lessonHint'), 'manual hint');
+assert.equal(saved.legends.lessons[id].helped, true, 'manual hint immediately saved');
 tap(get('lessonBack'), 'journal after a hint');
+reload();
 open();
 for (const i of puzzle(id, 4, 1).solution) move(i, 'manual hint');
 tap(get('lessonCheck'), 'verify');
-assert.deepEqual({ ...state.legends.lessons[id] }, { round: 17, solo: 15, help: 2, level: 4 });
+assert.deepEqual(saved.legends.lessons[id], {
+  round: 17,
+  solo: 15,
+  help: 2,
+  level: 4,
+  mistakes: 0,
+  helped: false,
+});
 assert.equal(state.practice[key].errors, 3);
 assert.equal(state.practice[key].next - state.practice[key].last, 600000);
+reload();
+open();
+for (const i of puzzle(id, 4, 2).solution) move(i, 'solo after reload');
+tap(get('lessonCheck'), 'verify');
+assert.deepEqual(earned, [15, 16, 17]);
+assert.equal(saved.legends.lessons[id].solo, 16, 'previous assistance cleared on success');
+ctx.legendLesson('seahorse');
+tap(get('lessonStart'), 'hide');
+tap(get('lessonReplay'), 'review sequence');
+assert.equal(saved.legends.lessons.seahorse.helped, true, 'memory replay saved');
 assert(run('validSave(S)'));
 console.log(
-  'PASS unscored exit, hints one and two, explanation, assisted counters, adaptive step back and ten-minute revisit',
+  'PASS saved reward before Continue, hints and mistakes across reloads, adaptive step back and ten-minute revisit',
 );
