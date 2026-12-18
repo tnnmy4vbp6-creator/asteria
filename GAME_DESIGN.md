@@ -1,5 +1,15 @@
 # Astéria · Les gardiens du savoir
 
+## Le réveil des légendes · 4.0.0
+
+En arrivant au village, le joueur peut poursuivre le moulin de Zoé ou retrouver Borin grâce à l’atlas. Un modèle à moitié effacé, une grille et un axe doré permettent de bâtir la moitié manquante du gardien. Au prochain départ de veillée, le golem intercepte un adversaire par vague. Le mode paisible reste disponible pendant toute l’aventure.
+
+Les 25 identités ont une histoire, un métier et une mission. Les rencontres se répartissent entre Astéria, la baie, les chantiers et la vallée. Les déplacements proches suivent des horaires de travail, de marché et de repos. Les habitants attendent près du joueur pendant le dialogue. La présence d’un personnage dans deux régions conserve la même amitié et la même récompense.
+
+Chaque première réussite ajoute un fanion à l’auvent. La fête des quinze fanions et l’alliance gagnée en défendant les chemins sont deux objectifs indépendants. Les îles offrent un troisième parcours. Après les trois entraves, l’enfant pilote Auralis et suit la boussole vers les coffres.
+
+[Guide de la version](docs/LEGENDES.md) · [Régressions et limites](TESTING.md)
+
 ## La lumière de la baie · 3.1.0
 
 Le joueur arrive face à Ilda. Le camp fournit de quoi commencer. La mine se situe à l’ouest et le phare à l’est. La réparation reprend les mêmes actions que la construction libre. Un fil manquant coupe réellement la lumière et un chemin plus long fonctionne si les faces restent reliées. Le faisceau attire le bateau, puis trois chargements permettent de ravitailler le village.

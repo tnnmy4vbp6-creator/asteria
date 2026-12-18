@@ -1,5 +1,17 @@
 # Apprendre en transformant le monde
 
+## Le réveil des légendes · 4.0.0
+
+Chaque défi demande de manipuler, prédire ou ordonner quelque chose. L’enfant peut demander un indice puis une explication, écouter la consigne et essayer de nouveau. La résolution ne dépend pas d’un chronomètre. L’action de défense en temps réel est facultative.
+
+Les 15 familles de problèmes proposent trois variantes à chacun des cinq paliers. Cela représente 225 situations. Après trois réussites cumulées en autonomie, le prochain palier est proposé jusqu’au niveau cinq. Une réussite après deux erreurs ramène au palier précédent, au minimum au premier. Toute erreur, demande d’aide ou répétition de la séquence de mémoire compte comme aide. La prochaine révision est proposée après dix minutes en cas d’aide ou d’erreur. Sinon elle suit le palier, après 1, 2, 4, 7 ou 14 jours.
+
+Le carnet donne l’idée à retenir et le tableau parent distingue les réussites autonomes des réussites aidées. Ces indicateurs décrivent les actions observées dans la partie. Ils ne mesurent ni un niveau scolaire ni un diagnostic.
+
+Les 25 missions personnelles relient les métiers à ces 15 familles. Par exemple, Borin et Tess étudient tous deux la symétrie du golem. La pièce de la première étoile et les deux pièces de chaque demande personnelle sont attribuées une seule fois.
+
+[Créatures et notions](docs/LEGENDES.md)
+
 ## La lumière de la baie · 3.1.0
 
 | Action dans le monde | Notion travaillée | Ce que l’enfant peut observer |

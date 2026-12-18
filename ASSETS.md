@@ -1,5 +1,11 @@
 # Médias et licences d’Astéria
 
+## Le réveil des légendes · 4.0.0
+
+La meule de forge, les deux fioles et le sac de couchage proviennent du [Survival Kit de Kenney](https://kenney.nl/assets/survival-kit) sous CC0. Les quatre GLB utilisent la palette déjà livrée dans le jeu. Le [manifeste](assets/kenney-manifest.json) conserve leurs noms, tailles et empreintes SHA-256. Les accessoires posés à l’intérieur disparaissent si leur support est enlevé.
+
+Les vingt modèles articulés de la ménagerie et le dragon Auralis sont construits dans le code du projet. Les portraits de l’atlas réutilisent ces modèles. Les sons des nouvelles rencontres sont synthétisés en jeu. Les lectures des nouvelles consignes dépendent des voix disponibles sur l’appareil.
+
 ## La lumière de la baie · 3.1.0
 
 Les [29 fichiers de Minetest Game](assets/baie-manifest.json) ajoutent des textures de bois, de blocs, de minerais, d’outils et d’ateliers. Le manifeste associe chaque PNG à son auteur, son fichier source, sa licence et son empreinte SHA-256. [Attributions du dépôt à la révision utilisée](https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/README.md) et [licence CC BY-SA 3.0](licenses/Minetest-media.txt). Les dessins des circuits et la géométrie du phare, de la main, des outils en vue subjective et du bateau sont produits par le code du jeu.

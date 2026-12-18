@@ -1,4 +1,8 @@
-# Les Îles de braise — version 2.5.0
+# Les Îles de braise
+
+Pour la version 4.0, voir [le guide du dragon et du vol](LEGENDES.md#libérer-auralis). La description ci-dessous conserve les règles du premier duel de la version 2.5.
+
+## Archives de la version 2.5.0
 
 ## Ce qui est livré
 

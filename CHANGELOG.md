@@ -1,5 +1,14 @@
 # Versions
 
+## 4.0.0 — Le réveil des légendes
+
+- Un atlas tactile réunit 25 habitants, 15 légendes, six animaux, les ressources et les commerces.
+- Les deux villages partagent des missions et un marché. Le joueur peut apprivoiser le loup, monter à cheval, aider l’école et préparer une veillée de trois vagues.
+- Les 225 variantes de défis incluent des indices, des essais sans pénalité et un bilan d’autonomie. La réussite est enregistrée avant de quitter l’explication.
+- Auralis reçoit un modèle articulé, trois épreuves dans l’arène et le vol piloté. Les coffres restent accessibles au-dessus des constructions.
+- Le passage à la version 4 conserve l’ancien format de sauvegarde et tente de garder une copie locale antérieure par profil.
+- [Guide illustré](docs/LEGENDES.md) · [Tests et limites](TESTING.md) · [Médias et licences](ASSETS.md)
+
 ## 3.1.0 — La lumière de la baie
 
 - L’exploration continue au-delà du village avec des grottes, des reliefs, de nouvelles forêts, un camp équipé, un drapeau et des passages rapides.
@@ -109,4 +118,3 @@
 ## v2.0.0 — Les gardiens du savoir
 
 Base importée du jeu livré : cinq gardiens et un portail, cinq biomes, minage et construction, outils, cultures, marchés, animaux, 15 épreuves de campagne et 48 découvertes de culture générale.
-

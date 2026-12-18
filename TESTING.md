@@ -1,4 +1,91 @@
-# Tests d’Astéria
+# Validation d’Astéria 4.0.0
+
+## Résultat du 18 décembre 2026
+
+Les huit programmes hors navigateur ont réussi. La dernière série locale a validé **28 parcours sur 28** en 11 min 7 s, sans nouvelle tentative à l’intérieur de la série. Elle a vérifié la reprise de la vallée avec les trois bâtiments et les stocks en 2,46 s sur Chrome et 3,54 s sur WebKit. Le passage depuis la 3.1 a conservé la quête de Borin, les neuf bûches et les dix-neuf planches. Atlas est resté visible à 22 px dans les deux moteurs.
+
+Le [code testé](https://github.com/tnnmy4vbp6-creator/asteria/commit/91ed5dd) et les [durées de chaque scénario](docs/validation-v4.json) permettent de retrouver les contrôles. L’empreinte porte sur les fichiers de la distribution locale et les scripts de test. Les incidents relevés lors des passages précédents sont détaillés plus bas.
+
+## Mesures sur la compilation du 18 décembre 2026
+
+Le test de démarrage utilise une tablette tactile simulée de 1024 × 768 sous Windows. Il ouvre le village, rejoint Zoé, lance le moulin, fabrique des planches puis chronomètre 90 intervalles entre deux images.
+
+| Moteur | Délai jusqu’au premier appui | Images par seconde | 95e centile du temps entre deux images | Reprise hors connexion |
+|---|---:|---:|---:|---|
+| Chrome | 5,41 s | 42 | 17,8 ms | Réussie |
+| WebKit | 3,56 s | 16 | 80 ms | Réussie |
+
+Sur cette machine, le rendu WebKit est nettement moins fluide. Les quatre passages locaux ont donné entre 14 et 16 images par seconde sur WebKit et entre 42 et 60 sur Chrome. Les valeurs du tableau correspondent au dernier passage local. Ces mesures brèves ne représentent ni la vitesse de téléchargement du site ni les performances sur un iPhone.
+
+## Reproduire les essais
+
+La publication part du dépôt source avec Node.js 22 ou 24, Git, Chrome et WebKit de Playwright. Exécuter ces commandes à la racine du dépôt.
+
+```sh
+npm ci
+npx playwright-core install webkit
+npm run test:release
+```
+
+Le contrôle commence par huit programmes de tests hors navigateur. La compilation génère `dist`. Le script `quality.cjs` lance un serveur sur une adresse locale avec un port libre. Il exécute deux parcours Chrome spécifiques au clavier et à la plateforme puis treize scénarios dans chacun des deux moteurs. Les profils Playwright sont isolés des parties personnelles.
+
+Pour vérifier une migration réelle, le script réutilise la version historique de `.qa/v31-reference`. Si elle manque, il extrait les fichiers du [commit de publication 3.1.0](https://github.com/tnnmy4vbp6-creator/asteria/commit/3ea80d330f82497a4aab37c463bb6b2c1b7afc4d). Ce premier passage peut nécessiter un accès à GitHub. Le serveur du test change d’édition en conservant la même origine et le même navigateur. Le joueur doit retrouver Atlas, la quête, le bois et les planches, puis recharger hors connexion.
+
+À la fin d’une exécution réussie, `.qa/quality-4.0.0.json` contient les durées et l’empreinte SHA-256 du site et de ses scripts de test. La commande `npm run publish:pages` relance les contrôles hors navigateur, recompile et refuse de publier si l’empreinte diffère.
+
+## Deux contrôles complémentaires
+
+Pour le parcours familial, lancer `npm start` après compilation. Dans un second terminal, exécuter chaque commande séparément. Chaque exécution ouvre un profil temporaire tactile de 390 × 695, avec un facteur de densité de 2 et une interface en français. Les captures restent dans `.qa`.
+
+```sh
+node tools/family-journey.cjs chrome
+node tools/family-journey.cjs webkit
+```
+
+Le test utilise les boutons visibles. Il rejoint Borin, place exprès la troisième pierre du mauvais côté, attend l’indice, corrige le motif et ouvre l’espace parent. Il coupe ensuite le réseau, recharge et recherche les mêmes valeurs et l’étoile. Une adresse peut être donnée après le nom du moteur pour vérifier le site publié.
+
+Après le déploiement, exécuter `node tools/verify-pages.cjs` depuis la même compilation. Le script compare le SHA-256 de chaque réponse HTTP avec le fichier local correspondant pour le lien direct, le service worker et les 195 ressources de sa liste hors connexion.
+
+## Scénarios
+
+| Domaine | Contrôles |
+|---|---|
+| Progression | Réponses correctes et incorrectes sur les 225 variantes, autres solutions valides, indices, erreurs, révision, retour au journal et rechargement sur « Bravo ». |
+| Créatures et village | Appuis des 20 modèles animés, 25 repères et dialogues, 14 rencontres fantastiques avant le dragon, six animaux, cheval, loup, monnaie et mouvement des habitants. |
+| Sauvegarde ancienne | Monde sans aucun des quatre sites de chantier ni le hameau, mur déjà posé, liste des habitants sans doublon et contrôle des blocs après les visites. |
+| Veillée | Préparation et limite de quatre planches, annulation, défaite, trois vagues, obstacle, lampe, intervention du golem et du joueur, récompense unique. |
+| Dragon | Pont, forge, itinéraire, tirs, murs devant les œufs, anglais et partage, vol, reprise et collecte des trois coffres avec une tour sous le trajet. |
+| Téléphone et tablette | Appuis répétés, caméra et déplacement simultanés, sens de marche du renard, collisions, prénoms, messages, quatre tailles d’accueil et rotations. |
+| Aventure existante | Moulin, export et import, parties créatives, ferme, grotte, forge, phare, bateau, trois bâtiments fonctionnels, six projets, hameau, temple et 36 étapes des commandes. |
+
+Certains scénarios placent le personnage près d’une cible et avancent le temps de simulation pour répéter un cas précis. Les scénarios clavier et tactiles utilisent les commandes du jeu. Le test du moulin arrête la marche dès la première image où le personnage atteint la destination. Le test des décors vérifie 36 modèles chargés dans la scène principale, dont les quatre nouveaux accessoires.
+
+## Essai de durée
+
+Le parcours de développement a tourné 30 minutes sur Chrome, fenêtre tactile simulée de 390 × 720, avec 60 contrôles de sauvegarde et de contexte graphique. Il alterne les villages, l’atlas, les animaux et des dialogues. Les 59 intervalles mesurés donnent une médiane de 59,5 images par seconde, avec un minimum de 48,5. Le tas JavaScript mesuré varie de 25 à 70 Mio. Le rechargement final a retrouvé l’amitié de Yara.
+
+Cette mesure porte sur une compilation intermédiaire du village et du bestiaire. La veillée et le vol sont couverts par des scénarios séparés. Les chiffres caractérisent le PC de test et ses tâches simultanées. Ils ne prédisent ni les performances du téléphone ni celles d’une session de jeu libre.
+
+Pour rejouer ce parcours, lancer `npm start` après compilation puis dans un second terminal exécuter `node test-endurance.cjs http://127.0.0.1:8767/ 30`.
+
+## Vérifications complémentaires sur PC
+
+- Le parcours familial a réussi deux fois dans WebKit et une fois dans Chrome en série sur la version locale. Après une erreur, un indice et la correction, le tableau du golem donne zéro réussite autonome, une réussite avec aide, une erreur et le palier 1/5. Ces quatre valeurs et l’étoile persistent après le rechargement hors connexion. [Voir les captures du parcours](docs/LEGENDES.md#pour-les-parents).
+- Un essai familial lancé en parallèle d’un second jeu 3D n’a pas affiché l’accueil WebKit dans les 45 secondes. La cause exacte est indéterminée. Les essais suivants ont été exécutés un à un.
+- Une exécution de la vallée sous WebKit a dépassé 15 secondes en attendant la fin du chargement. Une reprise isolée du même scénario a retrouvé les trois bâtiments, neuf pièces et douze provisions en 3,43 secondes. Le scénario de validation attend désormais l’initialisation de la page et la disponibilité de l’accueil, contrôle l’absence d’erreur WebGL et compare les ressources avant et après rechargement. Le contrôle final des erreurs de page et des fichiers indisponibles reste actif.
+- Lors d’un autre passage WebKit, un rechargement du pont au milieu de sa construction a dépassé 30 secondes. Le scénario a réussi isolément puis dans la série complète avec le même script et le même délai. Trois rangées sont conservées au retour et le pont se termine sans double récompense.
+- Les quatre accessoires ajoutés figurent dans les 60 fichiers du catalogue Kenney local. Les fichiers ont été contrôlés par taille et par empreinte lorsqu’elle est renseignée.
+
+## Limites et priorités
+
+- **P0** – Vérifier sur un iPhone et une tablette physiques la fluidité du vol, le confort des deux pouces, les voix disponibles et les réactions du navigateur aux gestes répétés.
+- **P1** – Observer un enfant de sept ans avec un adulte pendant une courte partie. Regarder s’il trouve Borin, comprend le miroir et utilise un mur contre les flèches sans indication. Demander ensuite comment il a choisi ses cases.
+- **P2** – La sauvegarde reste locale au navigateur et au profil. L’export puis l’import sont nécessaires entre appareils. Une veillée interrompue garde le plan et recommence à la première vague.
+- **P3** – La campagne relie deux villages, les terres sauvages, la baie et les îles. Les sept royaumes envisagés dans la feuille de route ne sont pas tous jouables. Le bilan parent renseigne sur les essais dans le jeu. Une évaluation pédagogique en conditions réelles reste à faire.
+
+---
+
+# Historique des validations
 
 ## Version 3.1.0 · La lumière de la baie
 

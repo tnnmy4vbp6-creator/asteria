@@ -1,0 +1,118 @@
+{
+  "version": "4.0.0",
+  "sha256": "f02945fdd58fdb7a691ffa043151f77e117e08c7363f62af0c07d51dc23a24f0",
+  "checks": [
+    {
+      "test": "journey",
+      "seconds": 23.09
+    },
+    {
+      "test": "living-platform",
+      "seconds": 12.39
+    },
+    {
+      "test": "browser chrome",
+      "seconds": 18.08
+    },
+    {
+      "test": "mobile-regressions chrome",
+      "seconds": 10.3
+    },
+    {
+      "test": "legends-browser chrome",
+      "seconds": 34.41
+    },
+    {
+      "test": "restoration chrome",
+      "seconds": 45.07
+    },
+    {
+      "test": "ember chrome",
+      "seconds": 30.73
+    },
+    {
+      "test": "lessons-browser chrome",
+      "seconds": 14.63
+    },
+    {
+      "test": "touch-night chrome",
+      "seconds": 8.72
+    },
+    {
+      "test": "wilds-browser chrome",
+      "seconds": 34.07
+    },
+    {
+      "test": "living-browser chrome",
+      "seconds": 30.85
+    },
+    {
+      "test": "builder chrome",
+      "seconds": 19.55
+    },
+    {
+      "test": "temple chrome",
+      "seconds": 13.81
+    },
+    {
+      "test": "voyages chrome",
+      "seconds": 10.67
+    },
+    {
+      "test": "atlas-upgrade chrome",
+      "seconds": 9.4
+    },
+    {
+      "test": "browser webkit",
+      "seconds": 16.67
+    },
+    {
+      "test": "mobile-regressions webkit",
+      "seconds": 7.86
+    },
+    {
+      "test": "legends-browser webkit",
+      "seconds": 38.15
+    },
+    {
+      "test": "restoration webkit",
+      "seconds": 41.08
+    },
+    {
+      "test": "ember webkit",
+      "seconds": 47.75
+    },
+    {
+      "test": "lessons-browser webkit",
+      "seconds": 30.5
+    },
+    {
+      "test": "touch-night webkit",
+      "seconds": 12.84
+    },
+    {
+      "test": "wilds-browser webkit",
+      "seconds": 48.74
+    },
+    {
+      "test": "living-browser webkit",
+      "seconds": 50.64
+    },
+    {
+      "test": "builder webkit",
+      "seconds": 18.98
+    },
+    {
+      "test": "temple webkit",
+      "seconds": 17.38
+    },
+    {
+      "test": "voyages webkit",
+      "seconds": 10.16
+    },
+    {
+      "test": "atlas-upgrade webkit",
+      "seconds": 10.3
+    }
+  ]
+}

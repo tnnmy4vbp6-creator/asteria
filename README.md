@@ -1,18 +1,30 @@
 # Astéria — Les gardiens du savoir
 
-**Version 3.1.0 · La lumière de la baie.** Une aventure voxel en français pour explorer, bâtir et résoudre des problèmes dans le monde.
+**Version 4.0.0 · Le réveil des légendes.** Une aventure voxel en français pour explorer, bâtir et résoudre des problèmes dans le monde.
 
-**[Jouer dans le navigateur](https://tnnmy4vbp6-creator.github.io/asteria/jouer.html?v=3.1.0)** · [Code source](https://github.com/tnnmy4vbp6-creator/asteria) · [Nouveautés](CHANGELOG.md)
+**[Jouer dans le navigateur](https://tnnmy4vbp6-creator.github.io/asteria/jouer.html?v=4.0.0)** · [Code source](https://github.com/tnnmy4vbp6-creator/asteria) · [Nouveautés](CHANGELOG.md)
 
 ## Pour la famille
 
-**Explorer les terres sauvages** mène au camp d’Ilda. La tempête a éteint le phare. Explore la galerie, fais fondre le cuivre et invente un circuit pour guider le bateau. Sur le pont, répartis les caisses en miroir pour livrer le village. [Guide illustré et commandes](docs/TERRES-SAUVAGES.md).
+**Première mission avec Borin.** Depuis **Atlas et bestiaire**, touche **Habitants**, choisis **Borin**, puis **Rejoindre Borin**. Face à lui, touche la main. Complète le dessin du golem en miroir. Le géant t’aidera pendant la défense et un fanion apparaîtra au marché.
+
+[Guide illustré des légendes](docs/LEGENDES.md) · [Liste des contrôles](TESTING.md)
+
+| Pour… | Choisis… |
+|---|---|
+| Retrouver un personnage ou un animal | **Atlas et bestiaire** ou la mini-carte, puis son nom |
+| Aller directement à un défi | **École des légendes** |
+| Préparer des murs et des lampes | **Défendre le village** |
+| Aider le dragon puis voler sur son dos | **Portail & dragon** |
+| Revenir à la dernière partie sur cet appareil | **Continuer l’aventure** |
+
+**Terres sauvages** mène au camp d’Ilda. La tempête a éteint le phare. Explore la galerie, fais fondre le cuivre et invente un circuit pour guider le bateau. Sur le pont, répartis les caisses en miroir pour livrer le village. [Guide illustré et commandes](docs/TERRES-SAUVAGES.md).
 
 ![Le port d’Astéria, en jeu](docs/baie-quai.jpg)
 
 On peut aussi quitter le chemin, planter un drapeau, construire une ferme, préparer ses outils sur un établi 3 × 3, éclairer sa maison ou voler en créatif. Le pouce gauche dirige le personnage. Glisse pour regarder, touche une face pour poser un bloc et maintiens le doigt pour miner.
 
-**Bâtir un village** ouvre la vallée : trois bâtiments à construire sur le
+**Vallée des inventeurs** ouvre la vallée : trois bâtiments à construire sur le
 terrain, des habitants qui s'y déplacent, des cultures, des réserves et des échanges.
 La maison abrite, la serre produit, le dépôt augmente le stockage. Les expéditions
 font manipuler cargaisons, itinéraires anglais parlés, strates géologiques, canaux
@@ -29,7 +41,7 @@ destinations. Les anciennes aventures restent accessibles depuis l'accueil.
 
 La carte indique quatre nouveaux lieux : parc des géomètres, atelier du charpentier, carrière exploitable et verger symétrique. Les boutons de la carte permettent de les rejoindre. Les emplacements alternatifs évitent de remplacer les constructions d’anciennes parties. [Détails et limites de la construction](docs/BATISSEURS.md).
 
-**Portail & dragon** ouvre les **Îles de braise**, un second monde de 80 × 80 blocs. Le pont demande de calculer puis poser six rangées, la forge demande de combiner des débits, les balises se suivent en anglais. Dans la forteresse, trois épreuves de grammaire, sciences et problèmes chargent les rayons du duel. Sortir du cercle orange, viser le dragon lorsque son bouclier devient turquoise, puis toucher la main. Le mode accompagné, activé au départ, supprime les dégâts du souffle et élargit la visée. La difficulté du problème final suit le réglage du menu.
+**Portail & dragon** ouvre les **Îles de braise**, un second monde de 80 × 80 blocs. Le pont demande de calculer puis poser six rangées, la forge demande de combiner des débits, les balises se suivent en anglais. Dans la forteresse, protège les œufs avec des murs, range les cristaux en anglais et partage les réserves entre les nids. Chaque réussite charge un rayon qui libère Auralis. Trois coffres attendent en vol. Sortir du cercle orange, viser le dragon lorsque son bouclier devient turquoise, puis toucher la main. Le mode accompagné, activé au départ, supprime les dégâts du souffle et élargit la visée. La difficulté du problème final suit le réglage du menu.
 
 Le chapitre est accessible dès maintenant avec le passage prêté par Atlas, ainsi que depuis le portail du village ou le journal des quêtes. Le journal permet de rentrer ou de rejoindre le dernier passage sûr. Les constructions des deux mondes et les étapes du chapitre sont enregistrées séparément. Après un rechargement dans les îles, le personnage reprend au dernier passage sûr. La récompense finale est versée une seule fois.
 
@@ -70,7 +82,12 @@ node test-builder.cjs chrome http://localhost:8767/
 node test-builder.cjs webkit http://localhost:8767/
 ```
 
+Pour contrôler une publication, suivre les [instructions de test](TESTING.md) et exécuter `npm run test:release`. Le serveur de test démarre seul sur un port local. La vérification inclut l’empreinte des fichiers et des scripts de test.
+
 ## Organisation
+
+Les données des légendes résident dans `data.js`. Le module `residents.js` gère les horaires et le marché. Le bestiaire utilise `menagerie.js`, `legends.js` et les exercices de `lessons.js`. La veillée est dans `defense.js`. Les îles et le dragon partagent `ember.js` et `dragon.js`.
+
 
 | Module | Responsabilité |
 |---|---|
@@ -89,11 +106,10 @@ Les données du village de 80 × 80 restent en mémoire. Les régions sauvages v
 
 ## Publier une mise à jour
 
-La branche `main` contient les sources. GitHub Pages sert la distribution depuis `gh-pages`. Après avoir poussé les sources validées, `npm run publish:pages` relance les tests, produit le site et pousse le résultat dans cette branche sans écraser son historique. Vérifier le déploiement GitHub et relancer les deux scénarios navigateur avec l’URL publique.
+La branche `main` contient les sources. GitHub Pages sert la distribution depuis `gh-pages`. Après les contrôles de publication et la mise à jour des sources, `npm run publish:pages` relance les tests, produit le site et pousse le résultat dans cette branche sans écraser son historique. Une fois le déploiement GitHub terminé, comparer les fichiers en ligne avec la compilation locale grâce à `node tools/verify-pages.cjs`. Rejouer le [parcours de Borin](TESTING.md#deux-contrôles-complémentaires) dans les deux moteurs avec l’URL publique.
 
-Le [workflow fourni](docs/workflows/pages.yml) automatise ces opérations depuis `main`. Son activation exige le droit GitHub `workflow`, le fichier dans `.github/workflows/pages.yml` et **Settings → Pages → GitHub Actions** comme source. [Guide officiel GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+Le [modèle de workflow](docs/workflows/pages.yml) reste inactif. Il faudra lui ajouter les contrôles navigateur avant de passer à une publication automatique. Son activation exige le droit GitHub `workflow`, le fichier dans `.github/workflows/pages.yml` et **Settings → Pages → GitHub Actions** comme source. [Guide officiel GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## Documents de production
 
 [Audit noté de la V2](docs/AUDIT.md) · [Vision et feuille de route](GAME_DESIGN.md) · [Conception pédagogique](EDUCATION_DESIGN.md) · [Tests et protocole enfant](TESTING.md) · [Provenance des médias](ASSETS.md)
-
