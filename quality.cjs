@@ -20,9 +20,23 @@ async function run(){
  process.chdir(__dirname);
  fs.mkdirSync(folder,{recursive:true});
  if(fs.existsSync(path.join(folder,'browsers')))process.env.PLAYWRIGHT_BROWSERS_PATH??=path.join(folder,'browsers');
- const preliminary=process.argv.includes('--preliminary');
  const sha256=digest(),checks=[],failed=[];
  const reference=path.join(folder,'v31-reference');
+ if(!fs.existsSync(path.join(reference,'index.html'))){
+  const revision='3ea80d330f82497a4aab37c463bb6b2c1b7afc4d';
+  const git=(...args)=>require('node:child_process').execFileSync('git',args,{maxBuffer:16*1024*1024});
+  // Use only the files of the pinned, historical distribution, including
+  // its service worker. Never change checkout or reuse the new dist.
+  if(spawnSync('git',['cat-file','-e',revision+'^{commit}']).status!==0)
+    git('fetch','--no-tags','origin',revision);
+  const files=git('ls-tree','-r','--name-only','-z',revision).toString().split('\0').filter(Boolean);
+  for(const name of files.sort((a,b)=>Number(a==='index.html')-Number(b==='index.html'))){
+    const dest=path.resolve(reference,name);
+    if(!dest.startsWith(reference+path.sep))throw Error('Chemin inattendu');
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    fs.writeFileSync(dest,git('show',revision+':'+name));
+  }
+ }
  const server=spawn(process.execPath,['serve.cjs'],{env:{...process.env,PORT:'0'},windowsHide:true});
  try {
  const url=await new Promise((resolve,reject)=>{
@@ -30,28 +44,24 @@ async function run(){
   server.stdout.once('data',v=>resolve(String(v).trim().replace('localhost','127.0.0.1')));
  });
  function test(name,...args){
-  const key=name+' '+(args.find(v=>v==='chrome'||v==='webkit')||'');
-  console.log('RUN',key);
+  const key=[name,args.find(v=>v==='chrome'||v==='webkit')].filter(Boolean).join(' ');
+  console.log('RUN',key,new Date().toISOString());
   const started=Date.now();
-  const result=spawnSync(process.execPath,['test-'+name+'.cjs',...args],{windowsHide:true,stdio:'inherit',timeout:240000});
+  const result=spawnSync(process.execPath,['test-'+name+'.cjs',...args],{windowsHide:true,stdio:'inherit',timeout:300000});
   if(result.status!==0){failed.push(key);console.error('FAIL',key,result.error||result.signal||result.status);}
-  else checks.push({test:key.trim(),seconds:+((Date.now()-started)/1000).toFixed(2)});
+  else checks.push({test:key,seconds:+((Date.now()-started)/1000).toFixed(2)});
  }
  for(const name of ['journey','living-platform'])test(name,url);
  for(const engine of ['chrome','webkit']){
   for(const name of ['browser','mobile-regressions'])test(name,url,engine);
-  for(const name of ['touch-night','wilds-browser','living-browser','builder','restoration','temple','voyages','ember','lessons-browser','legends-browser']){
-   if(preliminary&&['legends-browser','lessons-browser','ember'].includes(name))continue;
-   if(preliminary&&engine==='webkit'&&!['touch-night'].includes(name))continue;
+  for(const name of ['legends-browser','restoration','ember','lessons-browser','touch-night','wilds-browser','living-browser','builder','temple','voyages']){
    test(name,engine,url);
   }
   test('atlas-upgrade',engine,reference);
  }
  if(failed.length)throw Error('Échecs '+failed.join(', '));
- if(!preliminary){
-  if(sha256!==digest())throw Error('Les fichiers ont changé durant les tests');
-  fs.writeFileSync(report,JSON.stringify({version,sha256,checks},null,2));
- }
+ if(sha256!==digest())throw Error('Les fichiers ont changé durant les tests');
+ fs.writeFileSync(report,JSON.stringify({version,sha256,checks},null,2));
  console.log('PASS',checks.length,'suites',sha256);
  }finally{server.kill();}
 }

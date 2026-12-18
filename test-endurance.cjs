@@ -47,4 +47,3 @@ const [url='http://127.0.0.1:8784/',minutes='30']=process.argv.slice(2);
  console.log('PASS duration seconds',Math.round((Date.now()-origin)/1000));
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});
-

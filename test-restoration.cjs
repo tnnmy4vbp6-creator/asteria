@@ -106,7 +106,8 @@ const [engine = 'chrome', url = 'http://localhost:8775/'] =
       models: sceneryReport.models,
       placements: sceneryReport.placements,
     }));
-    assert.equal(assets.models, 32);
+    // 32 legacy props, a grinding bench, two bottle models and a bedroll.
+    assert.equal(assets.models, 36);
     await layout();
     for (const size of [
       { width: 844, height: 390 },

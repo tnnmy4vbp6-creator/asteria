@@ -277,4 +277,3 @@ function finishWatch(won){
   $('watchSchool').onclick=()=>startLegendLesson(r.wall?'zombie':'skeleton');
   $('watchHome').onclick=()=>legendTransit('village');
 }
-

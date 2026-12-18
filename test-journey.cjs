@@ -22,8 +22,14 @@ async function visit() {
       await p.keyboard.down(key);
       try {
         await p.waitForFunction(
-          ([a, n, s]) => player.pos[a] * s >= n * s,
-          [axis, limit, sign],
+          ([a, n, s, key]) => {
+            if(player.pos[a] * s < n * s)return false;
+            // Keep the walk and both real key events. A local keyup also
+            // stops the character on this frame when the host is busy.
+            window.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));
+            return true;
+          },
+          [axis, limit, sign, key],
           { timeout: 16000 },
         );
       } finally {

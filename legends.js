@@ -548,4 +548,3 @@ function legendControls(){
   $('titleVillage').classList.add('origin-choice');
   $('titleWild').textContent='Terres sauvages';
 }
-
