@@ -884,7 +884,7 @@ function livingHUD() {
       : 'Approche le panneau. Construis puis vérifie les usages.'
     : 'Journal ◈ : itinéraires, réserves et missions. Chaque découverte aide le village.';
   $('waypointText').textContent =
-    `Réserves : ${S.living.stock.food} provisions · ${S.living.stock.coins} pièces`;
+    `Réserves : ${countFr(S.living.stock.food,'provision')} · ${countFr(S.living.stock.coins,'pièce')}`;
   $('clock').textContent = living.night ? '☾ Veillée' : '☀ Journée';
   $('day').textContent =
     living.reports.filter((r) => r.ok).length + ' / 3 bâtiments en service';

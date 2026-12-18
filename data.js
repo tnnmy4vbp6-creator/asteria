@@ -1,5 +1,9 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
+// Les compteurs du jeu utilisent des entiers naturels. Zéro et un ont le même accord.
+function countFr(n, singular, plural = singular + 's') {
+  return n + ' ' + (n > 1 ? plural : singular);
+}
 let profile = { slot: 0, mode: 'adventure' };
 try {
   const v = JSON.parse(localStorage.getItem('asteria-profile'));

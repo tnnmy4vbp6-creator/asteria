@@ -287,13 +287,13 @@ function legendParent(){
     const p=S.practice['legend:'+id];
     return '<tr><th>'+lessonTitle(id)+'</th><td>'+t.solo+'</td><td>'+t.help+'</td><td>'+(p?.errors||0)+'</td><td>'+t.level+'/5</td></tr>';
   });
-  return '<h3>Le réveil des légendes</h3><p>'+S.legends.quests.length+' habitants aidés sur 25. Les paliers indiquent la progression dans le jeu.</p>'+
+  return '<h3>Le réveil des légendes</h3><p>'+countFr(S.legends.quests.length,'habitant aidé','habitants aidés')+' sur 25. Les paliers indiquent la progression dans le jeu.</p>'+
     (rows.length?'<div class="table-scroll"><table><thead><tr><th>Mission</th><th>Seul</th><th>Aidé</th><th>Erreurs</th><th>Palier</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'<p>Les premières missions se trouvent dans le bestiaire et à l’école.</p>');
 }
 function townShop(message=''){
   const s=S.legends;
   const items=[['Vendre 1 provision',1,0,{},2],['Acheter 6 planches',0,3,{plank:6}],['Acheter 3 torches',0,2,{torch:3}],['Commander 1 lingot',0,6,{iron:1}],['Déposer 1 pomme',0,0,{},0],['Acheter 1 pomme',0,2,{apple:1}]];
-  modal('Le marché d’Oscar','LES DEUX VILLAGES',`<div class="l-banner"><strong>${s.coins} pièces · ${s.supplies} provisions</strong><p>Une récolte ajoute une provision. Les livraisons de Sami en apportent deux. Tu peux aussi déposer des pommes.</p></div><p role="status">${message||'Je donne deux pièces pour une provision. Que veux-tu échanger ?'}</p><div class="l-list">${items.map(([name,food,cost],i)=>`<button data-shop="${i}" ${(s.supplies<food||s.coins<cost||i===4&&!S.inv.apple)?'disabled':''}><b>${name}</b><span>${i===0?'+ 2 pièces':i===4?'+ 1 provision':cost+' pièces'}</span></button>`).join('')}</div><button id="cashLesson" class="secondary">Rendre la monnaie avec Oscar</button>`);
+  modal('Le marché d’Oscar','LES DEUX VILLAGES',`<div class="l-banner"><strong>${countFr(s.coins,'pièce')} · ${countFr(s.supplies,'provision')}</strong><p>Une récolte ajoute une provision. Les livraisons de Sami en apportent deux. Tu peux aussi déposer des pommes.</p></div><p role="status">${message||'Je donne deux pièces pour une provision. Que veux-tu échanger ?'}</p><div class="l-list">${items.map(([name,food,cost],i)=>`<button data-shop="${i}" ${(s.supplies<food||s.coins<cost||i===4&&!S.inv.apple)?'disabled':''}><b>${name}</b><span>${i===0?'+ 2 pièces':i===4?'+ 1 provision':cost+' pièces'}</span></button>`).join('')}</div><button id="cashLesson" class="secondary">Rendre la monnaie avec Oscar</button>`);
   $('cashLesson').onclick=()=>requestResident('oscar');
   document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{
     if(!b.isConnected)return;

@@ -376,8 +376,9 @@ function legendAtlas(filter='beasts'){
   const s=S.legends,mission=filter==='missions',people=filter==='people',animal=filter==='fauna',beasts=filter==='beasts';
   const review=legendSpecies.filter(id=>S.practice['legend:'+id]?.next<=Date.now());
   const labels=people?legendPeople:animal?legendAnimals:beasts||mission?legendSpecies:Object.keys(guidePlaces).slice(...(filter==='shops'?[0,5]:[5]));
-  const count=people?s.friends.length:mission?starCount():labels.filter(k=>s.seen.includes(k)).length;
-  const story=starCount()===15?'Les quinze étoiles sont allumées. Fais découvrir les légendes à tous les habitants.':!s.lessons.golem?.round?'Les étoiles du village ont disparu. Commence chez Borin ou assemble le golem pour protéger les maisons.':!s.defenses?'Ton gardien est réveillé. Lance une veillée quand tu es prêt.':'Les villages se sont alliés. Trouve les étoiles et libère Auralis sur les îles.';
+  const stars=starCount();
+  const count=people?s.friends.length:mission?stars:labels.filter(k=>s.seen.includes(k)).length;
+  const story=stars===15?'Les quinze étoiles sont allumées. Fais découvrir les légendes à tous les habitants.':!s.lessons.golem?.round?'Les étoiles du village ont disparu. Commence chez Borin ou assemble le golem pour protéger les maisons.':!s.defenses?'Ton gardien est réveillé. Lance une veillée quand tu es prêt.':'Les villages se sont alliés. Trouve les étoiles et libère Auralis sur les îles.';
   const rows=labels.map((id,i)=>{
     const task=s.lessons[id],o=resolveLegend(id), seen=s.seen.includes(id);
     const name=people?stories[id][0]:beastBook[id]?beastBook[id][0]:guidePlaces[id][0];
@@ -387,7 +388,7 @@ function legendAtlas(filter='beasts'){
     const idx=String(i+1).padStart(2,'0');
     return `<button data-entry="${id}" class="l-entry"><small>${idx}</small>${portrait}<span><b>${name}</b><em>${desc}</em></span><i>${badge||'›'}</i></button>`;
   }).join('');
-  modal('L’atlas des légendes','LES DEUX VILLAGES · '+starCount()+' ÉTOILES SUR 15',
+  modal('L’atlas des légendes','LES DEUX VILLAGES · '+countFr(stars,'ÉTOILE','ÉTOILES')+' SUR 15',
    `<div class="l-atlas"><div class="l-tabs">${Object.entries(mapFilters).map(([id,title])=>`<button aria-pressed="${filter===id}" data-filter="${id}">${title}</button>`).join('')}</div>
     <div class="l-body"><div><div class="l-plot"><canvas id="legendMap" width="640" height="432" aria-label="Le village, la baie, la vallée et les îles"></canvas></div>
     <div class="l-travel"><button data-land="village">Astéria</button><button data-land="valley">La vallée</button><button data-land="bay">La baie</button><button data-land="dragon">Le dragon</button></div>

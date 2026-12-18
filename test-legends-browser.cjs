@@ -22,6 +22,7 @@ const [engine='chrome',url='http://127.0.0.1:8784/']=process.argv.slice(2);
   await tap('#titleBook');
   assert.equal(await p.locator('[data-entry]').count(),15);
   await p.waitForFunction(()=>[...document.querySelectorAll('[data-portrait]')].every(i=>i.naturalWidth));
+  assert.match(await p.locator('#modalBody .modal-head .eyebrow').textContent(),/0 ÉTOILE SUR 15/);
   await shot('atlas');
   await tap('[data-filter=people]');
   assert.equal(await p.locator('[data-entry]').count(),25);
@@ -52,7 +53,10 @@ const [engine='chrome',url='http://127.0.0.1:8784/']=process.argv.slice(2);
   assert.deepEqual(await ev(()=>[S.xp,S.legends.coins]),[before[0]+12,before[1]+3]);
   await tap('#lContinue');
   console.log('PASS touch travel, personal mission, assisted reward on reload, no duplicate reward');
-  await tap('#minimap');await tap('[data-entry=golem]');await tap('#findCreature');
+  await tap('#minimap');
+  assert.match(await p.locator('#modalBody .modal-head .eyebrow').textContent(),/1 ÉTOILE SUR 15/);
+  assert.match(await ev(()=>legendParent()),/1 habitant aidé sur 25/);
+  await tap('[data-entry=golem]');await tap('#findCreature');
   await p.waitForFunction(()=>nearObject?.id==='golem');
   await shot('golem');
   await tap('#touchUse');await tap('#moreBeasts');await tap('[data-filter=fauna]');
@@ -81,7 +85,17 @@ const [engine='chrome',url='http://127.0.0.1:8784/']=process.argv.slice(2);
   await tap('[data-shop="5"]');
   assert.deepEqual(await ev(()=>[S.inv.apple,S.legends.coins]),[value[0]+1,value[1]-2]);
   await tap('#modalClose');
-  console.log('PASS stable, saddle, wolf and market');
+  const balances=await ev(()=>{
+    const {coins,supplies}=S.legends;
+    try {
+      return [0,1,2].map(n=>{
+        S.legends.coins=n;S.legends.supplies=n;townShop();
+        return document.querySelector('#modalBody .l-banner strong').textContent;
+      });
+    } finally {Object.assign(S.legends,{coins,supplies});closeModal();}
+  });
+  assert.deepEqual(balances,['0 pièce · 0 provision','1 pièce · 1 provision','2 pièces · 2 provisions']);
+  console.log('PASS stable, saddle, wolf, market and French singular/plural forms');
   await p.setViewportSize({width:1024,height:768});
   const all=await ev(()=>[...legendSpecies.filter(id=>id!=='dragon'),...legendAnimals,...legendPeople]);
   assert.equal(all.length,45);
@@ -183,6 +197,9 @@ const [engine='chrome',url='http://127.0.0.1:8784/']=process.argv.slice(2);
   await p.waitForFunction(()=>world.pennants?.length===15);
   assert.deepEqual(await ev(()=>[starCount(),world.pennants.filter(g=>g.visible).length,S.legends.chapters.includes('festival'),S.inv.crystal,S.inv.emerald,validSave(S)]),[15,15,true,prizes[0]+3,prizes[1]+5,true]);
   await p.waitForTimeout(500);await shot('market');
+  await ev(()=>legendAtlas('missions'));
+  assert.match(await p.locator('#modalBody .modal-head .eyebrow').textContent(),/15 ÉTOILES SUR 15/);
+  await tap('#modalClose');
   await ev(()=>{saveGame(false);});
   await p.reload();
   for(const [width,height] of [[320,568],[568,320],[390,720],[1024,768]]){
