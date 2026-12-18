@@ -1,8 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium, webkit } = require('playwright-core');
-const [engine = 'chrome', url = 'http://localhost:8775/'] =
-  process.argv.slice(2);
+const [engine = 'chrome', url = 'http://localhost:8775/'] = process.argv.slice(2);
 async function run() {
   const browser =
     engine === 'webkit'
@@ -19,6 +18,14 @@ async function run() {
     });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('pageerror', console.error);
+    page.setDefaultTimeout(30_000);
+    const tap = (id) => page.locator(id).tap({ force: engine === 'webkit' });
+    const capture = (name) =>
+      page.screenshot({
+        path: '.qa/ember-' + name + '-' + engine + '.jpg',
+        animations: 'disabled',
+      });
     await page.goto(url);
     await page.locator('#titleEmber').tap({ force: engine === 'webkit' });
     await page.locator('#enterEmber').tap({ force: engine === 'webkit' });
@@ -50,17 +57,13 @@ async function run() {
         movePlayer(0);
         camera.updateMatrixWorld();
         updateTarget();
-        if (nearObject !== o)
-          throw Error('Wrong interaction ' + id + ': ' + nearObject?.id);
+        if (nearObject !== o) throw Error('Wrong interaction ' + id + ': ' + nearObject?.id);
       }, id);
     }
-    const hand = () =>
-      page.locator('#touchUse').tap({ force: engine === 'webkit' });
+    const hand = () => page.locator('#touchUse').tap({ force: engine === 'webkit' });
     async function number(n) {
       await page.locator('#numberInput').fill(String(n));
-      await page
-        .locator('#numberForm button')
-        .tap({ force: engine === 'webkit' });
+      await page.locator('#numberForm button').tap({ force: engine === 'webkit' });
     }
     await face('bridge');
     await hand();
@@ -161,14 +164,49 @@ async function run() {
       if (world.get(31, 6, 44) !== 3) throw Error('Construction failed');
     });
     for (let i = 0; i < 3; i++) {
-      await face('seal' + i);
+      await page.evaluate(() => {
+        emberCheckpoint();
+        updateTarget();
+      });
       await hand();
-      if (i < 2)
-        await page
-          .locator('[data-choice="' + (i === 0 ? 1 : 0) + '"]')
-          .tap({ force: engine === 'webkit' });
-      else await number(10);
-      await page.locator('#nextChallenge').tap({ force: engine === 'webkit' });
+      await page.waitForSelector('#dragonTask');
+      await page.waitForFunction(
+        () => document.querySelector('#modalBody').scrollWidth <= innerWidth,
+      );
+      await capture('task-' + i);
+      assert.equal(await page.evaluate(() => S.legends.seen.includes('dragon')), true);
+      if (i === 0) {
+        await tap('[data-wall="2"]');
+        await tap('#dragonCheck');
+        assert.equal(await page.evaluate(() => S.ember.charged), false);
+        await tap('[data-wall="2"]');
+        await tap('[data-wall="0"]');
+        await tap('[data-wall="1"]');
+        await page.waitForFunction(() => ember.lanes[1].wall.visible);
+        await capture('walls');
+        await tap('#dragonCheck');
+      } else if (i === 1) {
+        await tap('#dragonCheck');
+        await tap('[data-prism="1"]');
+        assert.equal(await page.evaluate(() => S.ember.charged), false);
+        for (const j of [0, 1, 2]) await tap('[data-prism="' + j + '"]');
+      } else {
+        await tap('[data-feed="0"]');
+        await tap('#dragonCheck');
+        assert.equal(await page.evaluate(() => S.ember.charged), false);
+        await tap('[data-take="0"]');
+        for (const j of [0, 1, 2, 0, 1, 2]) await tap('[data-feed="' + j + '"]');
+        await page.waitForFunction(() =>
+          ember.lanes.every((l) => l.feed.filter((c) => c.visible).length === 2),
+        );
+        await capture('nests');
+        await tap('#dragonCheck');
+        await tap('[data-word="2"]');
+        await tap('[data-word="1"]');
+        assert.equal(await page.evaluate(() => S.ember.charged), false);
+        for (const j of [3, 0]) await tap('[data-word="' + j + '"]');
+      }
+      await tap('#dragonResume');
       assert.equal(await page.evaluate(() => S.ember.charged), true);
       if (i === 0)
         assert(
@@ -190,6 +228,20 @@ async function run() {
         await page.locator('#playButton').tap({ force: engine === 'webkit' });
         assert.equal(await page.evaluate(() => S.ember.charged), true);
         assert.equal(await page.evaluate(() => world.get(31, 6, 44)), 3);
+        assert(
+          await page.evaluate(() => {
+            S.ember.assisted = false;
+            S.health = 100;
+            ember.bossTime = 0;
+            ember.cycle = -1;
+            animateEmber(0);
+            ember.bossTime = 3;
+            animateEmber(0);
+            S.ember.assisted = true;
+            return S.health === 100 && ember.lanes[1].wall.visible;
+          }),
+          'physical defence protects at the checkpoint after reload',
+        );
       }
       await page.evaluate(() => {
         player.pos.set(38.5, 6, 25.5);
@@ -208,6 +260,10 @@ async function run() {
         await page.waitForFunction(() => world.dirty.size === 0);
         await page.screenshot({ path: '.qa/ember-dragon-' + engine + '.jpg' });
       }
+      assert.equal(
+        await page.evaluate(() => ember.rig.locks.filter((l) => l.lock.visible).length),
+        3 - i,
+      );
       await hand();
       if ((await page.evaluate(() => S.ember.hits)) !== i + 1)
         console.log(
@@ -231,13 +287,95 @@ async function run() {
     await page.locator('#emberStay').tap({ force: engine === 'webkit' });
     await hand();
     await page.locator('#emberStay').tap({ force: engine === 'webkit' });
-    assert.equal(
-      await page.evaluate(() => S.xp),
-      xp,
-      'victory cannot pay twice',
+    assert.equal(await page.evaluate(() => S.xp), xp, 'victory cannot pay twice');
+    assert(
+      await page.evaluate(() =>
+        ['science', 'route', 'grammar', 'problem'].every((k) => {
+          const stats = S.practice['ember:' + k];
+          return stats.errors > 0 && stats.successes > 0;
+        }),
+      ),
     );
-    await page.locator('#questButton').tap({ force: engine === 'webkit' });
-    await page.locator('#emberHome').tap({ force: engine === 'webkit' });
+    await hand();
+    await tap('#dragonRide');
+    await page.waitForFunction(() => dragonMounted() && player.pos.y > 18);
+    assert(await page.evaluate(() => !S.creative && ember.rig.rider.visible));
+    await capture('flight');
+    const before = await page.evaluate(() => S.inv.emerald || 0);
+    // Keep an actual keyboard key held while advancing physics deterministically.
+    await page.keyboard.down('ArrowUp');
+    await page.evaluate(() => {
+      for (let i = 0; i < 80; i++) movePlayer(0.032);
+    });
+    await page.keyboard.up('ArrowUp');
+    assert.deepEqual(await page.evaluate(() => S.legends.treasures), ['forge']);
+    assert.equal(await page.evaluate(() => S.inv.emerald), before + 2);
+    const heading = await page.evaluate(() => player.yaw);
+    await page.keyboard.down('ArrowLeft');
+    await page.evaluate(() => movePlayer(0.03));
+    await page.keyboard.up('ArrowLeft');
+    assert((await page.evaluate(() => player.yaw)) > heading);
+    await tap('#dragonLand');
+    await page.evaluate(() => {
+      for (let i = 0; i < 280 && dragonMounted(); i++) movePlayer(0.032);
+    });
+    assert(
+      await page.evaluate(
+        () => !dragonMounted() && Math.abs(player.pos.y - 6) < 0.04 && hand.visible,
+      ),
+    );
+    await tap('#questButton');
+    await tap('#dragonRide');
+    await page.waitForFunction(() => player.pos.y > 18);
+    if (engine === 'chrome') {
+      const session = await page.context().newCDPSession(page);
+      const touch = (type, ...touchPoints) =>
+        session.send('Input.dispatchTouchEvent', { type, touchPoints });
+      const center = async (id) => {
+        const { x, y, width, height } = await page.locator(id).boundingBox();
+        return { x: x + width / 2, y: y + height / 2 };
+      };
+      const stick = await center('#joystick'),
+        up = await center('#dragonUp');
+      await touch('touchStart', stick);
+      await touch('touchMove', { x: stick.x, y: stick.y - 51 });
+      await page.waitForFunction(() => stickInput.y < -0.8);
+      await page.evaluate(() => {
+        for (let i = 0; i < 95; i++) movePlayer(0.032);
+      });
+      await touch('touchEnd');
+      assert(await page.evaluate(() => player.pos.z >= 36));
+      await touch('touchStart', up);
+      await page.waitForFunction(() => keys[' '] && ember.flight.height > 19);
+      await touch('touchEnd');
+      await page.waitForFunction(() => !keys[' ']);
+    } else {
+      await page.keyboard.down('ArrowUp');
+      await page.evaluate(() => {
+        for (let i = 0; i < 80; i++) movePlayer(0.032);
+      });
+      await page.keyboard.up('ArrowUp');
+    }
+    assert.equal(
+      await page.evaluate(() => S.inv.emerald),
+      before + 2,
+      'no duplicate treasure',
+    );
+    await page.reload();
+    await tap('#playButton');
+    assert(
+      await page.evaluate(
+        () =>
+          !dragonMounted() &&
+          Math.abs(player.pos.y - 6) < 0.04 &&
+          S.legends.treasures.includes('forge'),
+      ),
+    );
+    await hand();
+    await tap('#dragonRide');
+    await tap('#questButton');
+    await tap('#emberHome');
+    assert(await page.evaluate(() => !dragonMounted() && !$('dragonFlight') && hand.visible));
     assert.deepEqual(
       await page.evaluate(() => ({
         data: Array.from(world.data),
@@ -253,14 +391,33 @@ async function run() {
     await page.locator('#enterEmber').tap({ force: engine === 'webkit' });
     assert.equal(await page.evaluate(() => S.ember.hits), 3);
     assert.equal(await page.evaluate(() => world.get(31, 6, 44)), 3);
+    // Load the same completed adventure as a pre-4.0 export. Auralis is
+    // already free, but there is no record of a flight or a sky chest yet.
+    await page.evaluate(() => {
+      saveGame(false);
+      const old = JSON.parse(localStorage.getItem(SAVE_KEY));
+      delete old.legends;
+      replacingSave = true;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(old));
+    });
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await page.context().setOffline(true);
     await page.reload();
     await page.locator('#playButton').tap({ force: engine === 'webkit' });
+    assert.equal(await page.evaluate(() => S.ember.hits), 3, 'realm resumes offline');
+    assert.deepEqual(await page.evaluate(() => S.legends.treasures), []);
+    await hand();
+    await tap('#dragonRide');
+    assert(await page.evaluate(() => dragonMounted() && S.legends.seen.includes('dragon')));
+    await page.keyboard.press('e');
+    await page.evaluate(() => {
+      for (let i = 0; i < 280 && dragonMounted(); i++) movePlayer(0.032);
+    });
+    assert(await page.evaluate(() => !dragonMounted() && validSave(S)));
     assert.equal(
-      await page.evaluate(() => S.ember.hits),
-      3,
-      'realm resumes offline',
+      await page.evaluate(() => S.xp),
+      xp,
+      'old victory reopens the mount without replaying rewards',
     );
     await page.context().setOffline(false);
     await face('return');
@@ -294,15 +451,13 @@ async function run() {
       animations: 'disabled',
     });
     assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       true,
     );
     assert.deepEqual(errors, []);
     console.log(
       engine +
-        ': portal, physical bridge/gate, errors and learning, three dragon seals, construction, reload, rewards, village integrity and mobile layout PASS',
+        ': portal, physical bridge/gate, errors and learning, three live arena tasks, flight, landing and sky chests, construction, reload, rewards, village integrity and mobile layout PASS',
     );
   } finally {
     await browser.close();

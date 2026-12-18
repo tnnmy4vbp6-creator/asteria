@@ -8,58 +8,37 @@ const emberDirections = {
   south: [46, 42, 'Sud'],
   west: [42, 38, 'Ouest'],
 };
+// The notebook also reads notes saved by the original three challenges.
 const emberLessons = [
   {
-    type: 'choice',
-    title: 'Le sceau des mots',
-    story:
-      'Deux dragons veillent sur les îles. Complète la phrase : « Les dragons … leurs ailes. »',
-    options: ['déploie', 'déploient', 'déploies'],
-    answer: 1,
-    hint: 'Remplace « les dragons » par « ils ».',
-    explain:
-      'Ils déploient : avec ce sujet au pluriel, le verbe déployer prend la terminaison -ent.',
+    title: 'Les mots du dragon',
     practiceId: 'ember:grammar',
+    explain:
+      'Les petits déploient leurs ailes. Avec « ils », le verbe déployer finit par -ent.',
   },
   {
-    type: 'choice',
-    title: 'Le sceau du volcan',
-    story:
-      'Sous la surface, une roche fondue s’appelle du magma. Quel nom lui donne-t-on lorsqu’elle sort d’un volcan ?',
-    options: ['La lave', 'La vapeur', 'Le charbon'],
-    answer: 0,
-    hint: 'Ce mot de quatre lettres commence par L.',
-    explain:
-      'À la surface, le magma qui s’écoule s’appelle de la lave. En refroidissant, elle forme une roche solide.',
+    title: 'Le feu du volcan',
     practiceId: 'ember:science',
+    explain: 'À la surface du volcan, le magma qui s’écoule est de la lave.',
   },
   {
-    type: 'number',
-    title: 'Le sceau des réserves',
-    story:
-      'Le dragon garde 3 coffres de 6 cristaux. Il utilise 4 cristaux pour chaque balise et allume 2 balises. Combien de cristaux lui reste-t-il ?',
-    answer: 10,
-    hint: 'Trouve d’abord le total des 3 coffres.',
-    hint2: '3 × 6 = 18 cristaux. Les 2 balises utilisent 2 × 4 = 8 cristaux.',
-    explain:
-      '3 × 6 − 2 × 4 = 18 − 8 = 10 cristaux. On calcule séparément la réserve et ce qui a été utilisé.',
+    title: 'Les réserves du dragon',
     practiceId: 'ember:problem',
+    explain:
+      'Un partage est équitable si chaque nid reçoit le même nombre de cristaux.',
   },
 ];
-
 function emberIntro() {
-  if (ember) {
-    emberJournal();
-    return;
-  }
+  if (ember) return emberJournal();
+  const free = S.ember.hits === 3;
   modal(
     'Les Îles de braise',
     'CHAPITRE II · AU-DELÀ DU PORTAIL',
-    `<div class="ember-cover"><span>✦</span><h3>Un dragon prisonnier de trois sceaux</h3><p>Une mer de lave sépare les anciennes forges. Construis un pont, règle les canaux de refroidissement et suis les indications anglaises pour rejoindre le dragon.</p></div>
-    <p>${S.won ? 'Tes cinq sceaux ont réveillé le portail.' : 'Atlas peut ouvrir un passage accompagné dès maintenant. Les quêtes du village restent disponibles à ton retour.'} Le portail est déjà construit.</p>
-    <div class="two-col"><div class="banner"><b>Explorer et apprendre</b><p>Calcul, logique, anglais, grammaire et sciences débloquent réellement les passages et les pouvoirs.</p></div><div class="banner"><b>Le duel</b><p>Observe le souffle orange, écarte-toi, puis vise le dragon et touche ✋ quand son bouclier devient turquoise. Chaque tir demande de charger un sceau.</p></div></div>
-    <label class="ember-option"><input id="emberAssist" type="checkbox" ${S.ember.assisted ? 'checked' : ''}> Mode accompagné : visée plus large et souffle sans dégâts.</label>
-    <div class="row"><button class="primary" id="enterEmber">${S.ember.hits === 3 ? 'Revisiter les îles' : 'Franchir le portail'}</button><button class="secondary" id="emberCancel">Rester au village</button></div>`,
+    `<div class="ember-cover dragon-cover"><h3>${free ? 'Auralis t’attend' : 'Trois anneaux retiennent Auralis'}</h3>
+      <p>${free ? 'Monte sur le dos du dragon. Trois coffres flottent au-dessus des îles.' : 'La lave coupe le chemin. Bâtis un pont, réveille la forge et ouvre la porte de l’arène.'}</p></div>
+      <p>${free ? 'Ouvre le journal ou touche la main dans l’arène pour décoller.' : 'Protège les œufs et brise les trois anneaux. Une fois libre, Auralis t’emmènera voler !'}</p>
+      <label class="ember-option"><input id="emberAssist" type="checkbox" ${S.ember.assisted ? 'checked' : ''}> Mode accompagné · Visée plus large et souffle sans dégâts</label>
+      <div class="row"><button class="primary" id="enterEmber">${free ? 'Retrouver Auralis' : 'Franchir le portail'}</button><button class="secondary" id="emberCancel">Rester au village</button></div>`,
   );
   $('enterEmber').onclick = () => {
     S.ember.assisted = $('emberAssist').checked;
@@ -69,13 +48,19 @@ function emberIntro() {
 }
 
 function enterEmber() {
-  if(player.flying)toggleFlight();
-  if(typeof living!=='undefined'&&living)leaveLiving();
-  if(typeof clearBuildPreview==='function'){clearBuildPreview();S.builder.active=false;S.builder.project=-1;}
+  if (player.flying) toggleFlight();
+  if (typeof living !== 'undefined' && living) leaveLiving();
+  if (typeof clearBuildPreview === 'function') {
+    clearBuildPreview();
+    S.builder.active = false;
+    S.builder.project = -1;
+  }
   if (ember) {
     closeModal();
     return;
   }
+  leaveSaddle();
+  stopDefense();
   // Save the village pose before switching worlds. Resume starts at a safe checkpoint.
   if (!S.ember.active) saveGame(false);
   emberVillage = {
@@ -120,7 +105,7 @@ function enterEmber() {
     shotAt: -10,
     pulse: null,
     crystals: [],
-    wings: [],
+    flight: null,
     embers: [],
     gate: [],
     bolts: [],
@@ -134,14 +119,20 @@ function enterEmber() {
   world.dirty.clear();
   closeModal();
   updateHUD();
-  toast(
-    'Bienvenue aux Îles de braise. Le journal ◈ contient ta mission et le retour au village.',
-  );
+  // Keep the horizon clear on a small screen, including the first welcome.
+  $('toasts').replaceChildren();
+  $('interactPrompt').style.display = 'none';
 }
 
 function leaveEmber() {
-  if(typeof clearBuildPreview==='function'){clearBuildPreview();S.builder.active=false;S.builder.project=-1;}
+  if (typeof clearBuildPreview === 'function') {
+    clearBuildPreview();
+    S.builder.active = false;
+    S.builder.project = -1;
+  }
   if (!ember || !emberVillage) return;
+  endDragonFlight();
+  document.body.classList.remove('dragon-duel');
   const old = scene;
   ({ world, scene, chunkGroup, chunkMeshes, interactive, particles, mapImage } =
     emberVillage);
@@ -153,7 +144,8 @@ function leaveEmber() {
   old.traverse((o) => {
     if (o.geometry && o.geometry !== CUBE) geometries.add(o.geometry);
     for (const m of Array.isArray(o.material) ? o.material : [o.material])
-      if (m && m !== materials && m !== glassMaterial && m !== paintedSurface) mats.add(m);
+      if (m && m !== materials && m !== glassMaterial && m !== paintedSurface)
+        mats.add(m);
   });
   geometries.forEach((g) => g.dispose());
   mats.forEach((m) => m.dispose());
@@ -177,17 +169,23 @@ function leaveEmber() {
 }
 
 function emberCheckpoint() {
+  endDragonFlight();
   const s = S.ember;
   const p =
     s.route === 3
-      ? [38.5, 6, 27.5]
+      ? [39.35, 6, 28.1]
       : s.bridge === 6
         ? [36.5, 6, 46.5]
         : [36.5, 6, 65.5];
   player.pos.set(...p);
   player.velY = 0;
-  player.yaw = 0;
-  player.pitch = 0;
+  player.yaw = s.route === 3 ? 0.044 : 0;
+  player.pitch = s.route === 3 ? (s.hits === 3 ? 0.06 : 0.21) : 0;
+  if (s.route === 3) {
+    ember.bossTime = 0;
+    ember.cycle = -1;
+    legendSeen('dragon');
+  }
   movePlayer(0);
   target = null;
   nearObject = null;
@@ -196,6 +194,8 @@ function emberCheckpoint() {
 
 function emberCollision(x, y, z) {
   if (y >= 7 || y + 1.72 <= 6) return false;
+  if (Math.abs(z - dragonWallZ) < 0.54 && dragonProtected(x, dragonWallZ))
+    return true;
   return interactive.some(
     (o) =>
       o.kind === 'ember' &&
@@ -226,9 +226,6 @@ function emberActor(id, label, x, z) {
     east: 'Est · East',
     west: 'Ouest · West',
     south: 'Sud · South',
-    seal0: 'Sceau des mots',
-    seal1: 'Sceau du volcan',
-    seal2: 'Sceau des réserves',
   };
   interactive.push({
     kind: 'ember',
@@ -358,17 +355,6 @@ function buildEmberWorld() {
       if (gate) ember.gate.push([x, y, 29]);
     }
   for (let x = 22; x <= 53; x += 3) solid(x, 11, 29, 18);
-  for (let i = 0; i < 3; i++) {
-    const g = emberActor(
-      'seal' + i,
-      'Charger le sceau ' + (i + 1),
-      28.5 + i * 10,
-      22.5,
-    );
-    emberPart(g, 0, 0.5, 0, 1.6, 1, 1.6, 0x5e4f6c);
-    emberPart(g, 0, 1.2, 0, 0.45, 0.45, 0.45, 0xc0a1f5, true).rotation.z =
-      Math.PI / 4;
-  }
   // Side stones are mineable supplies; the route foundations remain protected.
   for (const [x, z] of [
     [29, 60],
@@ -385,26 +371,7 @@ function buildEmberWorld() {
     if (!world.protected.has(n) && !emberReserved(x, y, z))
       world.set(x, y, z, id);
   }
-  makeEmberDragon();
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.1, 2.5, 40),
-    new THREE.MeshBasicMaterial({
-      color: 0xffb660,
-      transparent: true,
-      opacity: 0.65,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.visible = false;
-  scene.add(ring);
-  ember.warning = ring;
-  ember.flames = Array.from({ length: 12 }, () => {
-    const flame = emberPart(scene, 0, 0, 0, 0.5, 0.5, 0.5, 0xffa040, true);
-    flame.visible = false;
-    return flame;
-  });
+  dragonArena();
 }
 
 function buildEmberRow(row) {
@@ -433,119 +400,8 @@ function emberReserved(x, y, z) {
   );
 }
 
-function makeEmberDragon() {
-  const g = new THREE.Group();
-  g.position.set(38, 14, 16);
-  scene.add(g);
-  ember.dragon = g;
-  const dark = 0x4d486d,
-    scale = 0x7d759e,
-    gold = 0xe0bd7e;
-  emberPart(g, 0, 0, 0, 2.1, 1.55, 3.6, dark);
-  emberPart(g, 0, -0.45, -0.1, 1.45, 0.6, 2.8, gold);
-  emberPart(g, 0, 0.4, -2, 1.25, 1.6, 1.35, scale);
-  emberPart(g, 0, 0.85, -3, 1.45, 1.1, 1.55, dark);
-  emberPart(g, 0, 0.5, -3.9, 1.25, 0.5, 1.1, scale);
-  for (const side of [-1, 1]) {
-    emberPart(g, side * 0.73, 1, -3.5, 0.08, 0.24, 0.42, 0xa9ffdc, true);
-    emberPart(g, side * 0.49, 1.03, -3.79, 0.24, 0.23, 0.1, 0xa9ffdc, true);
-    emberPart(g, side * 0.48, 1.23, -3.81, 0.4, 0.15, 0.15, scale);
-    emberPart(g, side * 0.4, 0.62, -4.45, 0.12, 0.15, 0.1, 0x252334);
-    for (let i = 0; i < 3; i++)
-      emberPart(g, side * 0.48, 0.22, -3.65 - i * 0.3, 0.12, 0.2, 0.12, gold);
-    const horn = emberPart(g, side * 0.56, 1.85, -2.6, 0.25, 1, 0.3, gold);
-    horn.rotation.z = -side * 0.25;
-    for (const z of [-0.9, 1]) {
-      const leg = emberPart(g, side * 0.9, -1.1, z, 0.45, 1.15, 0.55, scale);
-      leg.rotation.x = 0.25;
-      emberPart(g, side * 0.9, -1.65, z - 0.25, 0.65, 0.3, 0.9, gold);
-    }
-    const wing = new THREE.Group();
-    wing.position.set(side * 0.9, 0.45, 0.3);
-    g.add(wing);
-    ember.wings.push(wing);
-    const vertices = [
-      0,
-      0,
-      -1,
-      side * 3.2,
-      0.75,
-      -2.2,
-      side * 6,
-      0.1,
-      0.5,
-      side * 3.2,
-      -0.4,
-      2.5,
-      side * 0.6,
-      0,
-      1.4,
-    ];
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    geo.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4]);
-    geo.computeVertexNormals();
-    wing.add(
-      new THREE.Mesh(
-        geo,
-        new THREE.MeshStandardMaterial({
-          color: 0xae7189,
-          side: THREE.DoubleSide,
-          roughness: 0.9,
-        }),
-      ),
-    );
-    for (const [a, b] of [
-      [0, 1],
-      [1, 2],
-      [0, 3],
-    ]) {
-      const p = new THREE.Vector3(...vertices.slice(a * 3, a * 3 + 3)),
-        q = new THREE.Vector3(...vertices.slice(b * 3, b * 3 + 3));
-      const bone = emberPart(
-        wing,
-        ...p.clone().add(q).multiplyScalar(0.5).toArray(),
-        0.18,
-        p.distanceTo(q),
-        0.18,
-        gold,
-      );
-      bone.quaternion.setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        q.sub(p).normalize(),
-      );
-    }
-  }
-  for (let i = 0; i < 6; i++) {
-    const tail = emberPart(
-      g,
-      Math.sin(i * 0.45) * 0.5,
-      -i * 0.09,
-      2 + i * 0.65,
-      1 - i * 0.13,
-      0.75 - i * 0.09,
-      0.9,
-      dark,
-    );
-    tail.rotation.x = -0.12;
-    emberPart(g, 0, 1, 1.4 - i * 0.6, 0.25, 0.5, 0.35, gold).rotation.z =
-      Math.PI / 4;
-  }
-  const shield = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(3.5, 1),
-    new THREE.MeshBasicMaterial({
-      color: 0xb794ed,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.24,
-    }),
-  );
-  g.add(shield);
-  ember.shield = shield;
-  batchRigidParts(g); // nested wings remain separate so they can flap.
-}
-
 function useEmber(id) {
+  if (dragonMounted()) return landDragon();
   if (id === 'return') {
     leaveEmber();
     return;
@@ -586,9 +442,7 @@ function useEmber(id) {
       }
       S.journal.push('ember:route');
       S.xp += 30;
-      toast(
-        'North, east, west ! La porte s’ouvre. Les sceaux attendent dans l’arène.',
-      );
+      toast('North, east, west ! Entre dans l’arène et touche la main.');
     } else if (correct)
       toast(
         'Balise activée. Direction suivante : ' +
@@ -598,64 +452,6 @@ function useEmber(id) {
     recordPractice('ember:route', correct);
     updateHUD();
     return;
-  }
-  if (id.startsWith('seal')) {
-    if (S.ember.route < 3) {
-      toast('Active d’abord les trois balises.');
-      return;
-    }
-    if (S.ember.hits === 3) {
-      emberVictory();
-      return;
-    }
-    const i = Number(id.slice(4));
-    if (i !== S.ember.hits) {
-      toast(
-        'Cherche le sceau ' + (S.ember.hits + 1) + ' indiqué sur ta carte.',
-      );
-      return;
-    }
-    if (S.ember.charged) {
-      toast(
-        'Ton rayon est chargé. Vise le dragon quand son bouclier devient turquoise, puis touche ✋.',
-      );
-      return;
-    }
-    let c = { ...emberLessons[i] };
-    if (i === 2 && S.settings.difficulty === 1)
-      c = {
-        ...c,
-        story:
-          'Le dragon possède 12 cristaux. Il en utilise 4 pour une balise. Combien lui reste-t-il ?',
-        answer: 8,
-        hint: 'Retire 4 à 12.',
-        hint2: '12 − 4 = 8.',
-        explain: 'Il reste 8 cristaux après en avoir utilisé 4.',
-      };
-    if (i === 2 && S.settings.difficulty === 3)
-      c = {
-        ...c,
-        story:
-          '4 coffres contiennent chacun 7 cristaux. Le dragon dépense 5 cristaux par balise pour 3 balises. Il partage le reste entre 2 nids et garde le cristal qui ne peut pas être partagé. Combien chaque nid reçoit-il ?',
-        answer: 6,
-        hint: 'Calcule la réserve, puis la dépense, puis partage ce qui reste.',
-        hint2: '28 − 15 = 13. Partage 12 en deux groupes et garde 1.',
-        explain:
-          '4 × 7 − 3 × 5 = 13. Chaque nid reçoit 6 cristaux et le dragon en garde 1.',
-      };
-    showChallenge(
-      {
-        ...c,
-        onSolved: () => {
-          S.ember.charged = true;
-          if (!S.journal.includes(c.practiceId)) S.journal.push(c.practiceId);
-          S.notes[c.practiceId] = c.explain;
-          saveGame(false);
-        },
-      },
-      closeModal,
-      'LE DRAGON · CHARGER LE SCEAU ' + (i + 1),
-    );
   }
 }
 
@@ -826,22 +622,39 @@ function emberStage() {
       title: 'Suis les mots anglais',
       text: 'North → east → west. Balises activées : ' + s.route + ' / 3.',
     };
+  if (dragonMounted()) {
+    const next = dragonTreasure();
+    return {
+      x: next?.x || 38.5,
+      z: next?.z || 13,
+      name: next?.label || 'Arène',
+      title: 'Vol avec Auralis',
+      text: 'Utilise le manche ou les flèches. Traverse les anneaux dorés pour saisir les coffres. Touche Atterrir pour revenir dans l’arène.',
+    };
+  }
   if (s.hits < 3)
     return {
-      x: 28 + s.hits * 10,
-      z: 22,
-      name: 'Sceau ' + (s.hits + 1),
-      title: s.charged ? 'Libère le dragon' : 'Charge le sceau ' + (s.hits + 1),
-      text: s.charged
-        ? 'Évite le cercle orange. Vise le dragon turquoise et touche ✋.'
-        : 'Entre au nord. Résous l’épreuve du sceau indiqué sur la carte.',
+      x: 38,
+      z: 25,
+      name: 'Arène',
+      title: s.charged
+        ? 'Rayon chargé'
+        : ['Protège les œufs', 'Aligne les cristaux', 'Aide les petits'][
+            s.hits
+          ],
+      text:
+        player.pos.z >= 30
+          ? 'Passe la porte au nord de la forge.'
+          : s.charged
+            ? 'Vise Auralis. Touche la main quand l’anneau devient turquoise.'
+            : 'Dans l’arène, touche la main pour commencer.',
     };
   return {
-    x: 36,
-    z: 69,
-    name: 'Portail',
-    title: 'Le dragon est libre',
-    text: 'Explore, construis ou retourne au village par le portail ou le journal ◈.',
+    x: 38,
+    z: 13,
+    name: 'Auralis',
+    title: 'Auralis est libre',
+    text: 'Touche la main dans l’arène ou ouvre le journal pour décoller.',
   };
 }
 function emberHUD() {
@@ -852,54 +665,82 @@ function emberHUD() {
   $('trackedName').textContent = n.title;
   $('trackedText').textContent = n.text;
   $('waypointText').textContent =
-    S.ember.route === 3
-      ? 'Entraves libérées : ' + S.ember.hits + ' / 3'
-      : n.name +
-        ' · ' +
-        Math.round(Math.hypot(n.x - player.pos.x, n.z - player.pos.z)) +
-        ' m';
+    S.ember.hits === 3
+      ? 'Coffres · ' + S.legends.treasures.length + ' / 3'
+      : S.ember.route === 3
+        ? 'Entraves brisées · ' + S.ember.hits + ' / 3'
+        : n.name +
+          ' · ' +
+          Math.round(Math.hypot(n.x - player.pos.x, n.z - player.pos.z)) +
+          ' m';
   return n;
 }
 function emberAim(best) {
-  if (S.ember.charged && player.pos.z < 30 && player.pitch > 0.12) {
-    best = null;
-    nearObject = null;
-    showWorldName(null);
+  const prompt = $('interactPrompt');
+  if (dragonMounted()) {
+    nearObject = target = null;
+    outline.visible = false;
+    prompt.style.display = 'none';
+    return;
   }
-  if (!best && S.ember.route === 3 && S.ember.hits < 3 && player.pos.z < 30) {
-    $('interactPrompt').style.display = 'flex';
-    $('interactPrompt').querySelector('span').textContent = S.ember.charged
+  if (best || S.ember.route !== 3 || player.pos.z >= 30) return;
+  const s = S.ember,
+    phase = ember.bossTime % 12;
+  let text = 'Monter sur Auralis';
+  if (s.hits < 3) {
+    text = s.charged
       ? emberVulnerable()
-        ? '✦ Vise le dragon · Libérer le rayon'
-        : 'Bouclier fermé · Évite le souffle'
-      : 'Charge le sceau ' + (S.ember.hits + 1);
+        ? '✦ Vise Auralis · Tire !'
+        : phase < 4
+          ? 'Attends le turquoise'
+          : 'Auralis reprend son vol'
+      : ['Protéger les œufs', 'Aligner les cristaux', 'Aider les petits'][
+          s.hits
+        ];
+    if (
+      phase < 3 &&
+      !s.assisted &&
+      !dragonProtected(player.pos.x, player.pos.z)
+    )
+      text = 'Écarte-toi ! ' + Math.ceil(3 - phase) + ' s · ' + text;
   }
+  prompt.style.display = 'flex';
+  prompt.querySelector('span').textContent = text;
 }
 function emberJournal() {
-  const n = emberStage();
+  const n = emberStage(),
+    s = S.ember,
+    free = s.hits === 3;
   modal(
     'Les Îles de braise',
     'JOURNAL DE L’EXPÉDITION',
-    '<div class="banner"><h3>' +
-      n.title +
-      '</h3><p>' +
-      n.text +
-      '</p></div><ol><li>Pont : ' +
-      S.ember.bridge +
-      ' / 6 rangées.</li><li>Forge : ' +
-      (S.ember.cooled ? 'refroidie' : 'à régler') +
-      '.</li><li>Balises : ' +
-      S.ember.route +
-      ' / 3.</li><li>Dragon : ' +
-      S.ember.hits +
-      ' / 3 entraves libérées.</li></ol><p>Au duel, un cercle orange annonce le souffle. Sors du cercle, puis tire lorsque le bouclier devient turquoise. Une erreur dans une énigme ne retire aucun objet. Si tu tombes, tu reviens au dernier passage sûr.</p><label class="ember-option"><input id="emberMode" type="checkbox" ' +
-      (S.ember.assisted ? 'checked' : '') +
-      '> Mode accompagné : souffle sans dégâts et visée plus large</label><div class="row"><button class="primary" id="emberContinue">Continuer</button><button class="secondary" id="emberHome">Revenir au village</button><button class="secondary" id="emberSafe">Rejoindre le dernier passage sûr</button></div>',
+    `<div class="banner"><h3>${n.title}</h3><p>${n.text}</p></div>
+    <ol><li>Pont · ${s.bridge} / 6 rangées</li><li>Forge · ${s.cooled ? 'refroidie' : 'à régler'}</li>
+    <li>Balises · ${s.route} / 3</li><li>Entraves brisées · ${s.hits} / 3</li>
+    ${free ? '<li>Coffres du ciel · ' + S.legends.treasures.length + ' / 3</li>' : ''}</ol>
+    ${
+      free
+        ? '<p>Pousse le manche vers le haut pour avancer. Tourne avec le manche ou les flèches. Monte avec Espace et descends avec Maj. La touche E te ramène au sol.</p>'
+        : '<p>Sors des cercles orange avant le souffle ou mets-toi derrière un mur bleu. Les épreuves attendent ta réponse sans limite de temps.</p>'
+    }
+    <label class="ember-option"><input id="emberMode" type="checkbox" ${s.assisted ? 'checked' : ''}> Mode accompagné · Souffle sans dégâts et visée plus large</label>
+    <div class="row">
+      ${free ? '<button class="primary" id="dragonRide">' + (dragonMounted() ? 'Atterrir' : 'Voler avec Auralis') + '</button>' : ''}
+      <button class="primary" id="emberContinue">Continuer</button>
+      <button class="secondary" id="emberHome">Revenir au village</button>
+      <button class="secondary" id="emberSafe">Rejoindre le dernier passage sûr</button>
+    </div>`,
   );
   $('emberMode').onchange = () => {
-    S.ember.assisted = $('emberMode').checked;
+    s.assisted = $('emberMode').checked;
     saveGame(false);
   };
+  if (free)
+    $('dragonRide').onclick = () => {
+      if (!dragonMounted()) return mountDragon();
+      closeModal();
+      landDragon();
+    };
   $('emberContinue').onclick = closeModal;
   $('emberHome').onclick = leaveEmber;
   $('emberSafe').onclick = () => {
@@ -941,6 +782,12 @@ function drawEmberMap(canvas, large) {
       g.fillText(label, (x * w) / 80, (z * h) / 80 - 7);
     }
   }
+  if (S.ember.hits === 3)
+    for (const c of dragonCaches) {
+      if (S.legends.treasures.includes(c.id)) continue;
+      g.fillStyle = '#ffda65';
+      g.fillRect((c.x * w) / 80 - 3, (c.z * h) / 80 - 3, 6, 6);
+    }
   g.strokeStyle = '#b6ffe9';
   g.lineWidth = 2;
   g.beginPath();
@@ -966,6 +813,7 @@ function emberVulnerable() {
   return ember && ember.bossTime % 12 >= 4 && ember.bossTime % 12 < 10;
 }
 function emberShoot() {
+  if (dragonMounted()) return landDragon();
   if (S.ember.route < 3 || player.pos.z >= 30) {
     toast('Approche du pupitre ou d’une balise et vise-la avec la croix.');
     return;
@@ -975,13 +823,11 @@ function emberShoot() {
     return;
   }
   if (!S.ember.charged) {
-    toast(
-      'Charge le sceau ' + (S.ember.hits + 1) + ' avant de lancer un rayon.',
-    );
+    dragonWorkshop();
     return;
   }
   if (!emberVulnerable()) {
-    toast('Attends que le bouclier du dragon devienne turquoise.');
+    toast('Attends l’anneau turquoise.');
     return;
   }
   const aim = ember.dragon.position.clone().sub(camera.position),
@@ -997,9 +843,12 @@ function emberShoot() {
   }
   if (ember.time - ember.shotAt < 1) return;
   ember.shotAt = ember.time;
+  ember.impact = ember.rig.locks[S.ember.hits].gem.getWorldPosition(
+    new THREE.Vector3(),
+  );
   const geo = new THREE.BufferGeometry().setFromPoints([
     camera.position.clone().add(new THREE.Vector3(0, -0.2, 0)),
-    ember.dragon.position.clone(),
+    ember.impact,
   ]);
   const bolt = new THREE.Line(
     geo,
@@ -1009,6 +858,8 @@ function emberShoot() {
   ember.bolts.push({ mesh: bolt, life: 0.7 });
   S.ember.charged = false;
   S.ember.hits++;
+  dragonProps();
+  ember.rig.locks[S.ember.hits - 1].lock.visible = false;
   S.xp += 35;
   ember.bossTime = 0;
   ember.cycle = -1;
@@ -1020,20 +871,22 @@ function emberShoot() {
     emberVictory();
   } else {
     saveGame(false);
-    toast(
-      'Une entrave se brise ! Rejoins maintenant le sceau ' +
-        (S.ember.hits + 1) +
-        '.',
-    );
+    toast('Une entrave se brise ! Touche la main pour continuer.');
   }
   updateHUD();
 }
 function emberVictory() {
   modal(
-    'Le dragon a retrouvé ses ailes',
+    'Auralis est libre !',
     'LES ÎLES DE BRAISE · EXPÉDITION ACCOMPLIE',
-    '<div class="ember-cover"><span>✦</span><h3>Les trois entraves sont brisées.</h3><p>Tu as utilisé les mathématiques pour construire, la logique pour refroidir, l’anglais pour te repérer et tes connaissances pour libérer le dragon.</p></div><p>Récompense de la première victoire : 100 points d’expérience, 12 émeraudes et 3 cristaux. Tu peux continuer à explorer les îles et retrouver tes constructions.</p><div class="row"><button class="primary" id="emberStay">Observer le dragon libre</button><button class="secondary" id="emberReturn">Revenir au village</button></div>',
+    `<div class="ember-cover dragon-cover"><h3>« Grimpe sur mon dos ! »</h3>
+    <p>Envole-toi au-dessus des îles. Trois coffres flottent dans des anneaux dorés.</p></div>
+    <p>Pousse le manche vers le haut ou utilise les flèches pour voler. Touche Atterrir pour rejoindre l’arène.</p>
+    <p>Première victoire · 100 points d’expérience, 12 émeraudes et 3 cristaux</p>
+    <div class="row"><button class="primary" id="dragonRide">Voler avec Auralis</button>
+      <button class="secondary" id="emberStay">Rester au sol</button><button class="secondary" id="emberReturn">Revenir au village</button></div>`,
   );
+  $('dragonRide').onclick = mountDragon;
   $('emberStay').onclick = closeModal;
   $('emberReturn').onclick = leaveEmber;
 }
@@ -1041,79 +894,14 @@ function emberVictory() {
 function animateEmber(dt) {
   ember.time += dt;
   const s = S.ember,
-    combat = s.route === 3 && s.hits < 3 && player.pos.z < 30;
+    arena = s.route === 3 && player.pos.z < 30 && !dragonMounted();
+  document.body.classList.toggle('dragon-duel', arena);
+  if (arena && !S.legends.seen.includes('dragon')) legendSeen('dragon');
   if (player.pos.y < 4.5) {
     emberCheckpoint();
-    toast(
-      'Le courant du portail te ramène sur la terre ferme. Ton sac est conservé.',
-    );
+    toast('Le portail te ramène au sol. Tu gardes ton sac.');
   }
-  if (combat) ember.bossTime += dt;
-  const phase = ember.bossTime % 12,
-    cycle = Math.floor(ember.bossTime / 12);
-  if (combat && cycle !== ember.cycle) {
-    ember.cycle = cycle;
-    ember.fired = false;
-    ember.warning.position.set(player.pos.x, 6.03, player.pos.z);
-  }
-  ember.warning.visible = combat && phase < 4;
-  if (ember.warning.visible) {
-    ember.warning.material.opacity =
-      phase < 3 ? 0.3 + 0.25 * Math.sin(ember.time * 8) : 0.9;
-  }
-  if (combat && phase >= 3 && !ember.fired) {
-    ember.fired = true;
-    if (
-      Math.hypot(
-        player.pos.x - ember.warning.position.x,
-        player.pos.z - ember.warning.position.z,
-      ) < 2.5 &&
-      !s.assisted
-    ) {
-      S.health = Math.max(0, S.health - 18);
-      toast('Le souffle arrive ! Sors du cercle orange avant qu’il brille.');
-      if (S.health === 0) {
-        S.health = 100;
-        emberCheckpoint();
-        toast(
-          'Tu reprends tes forces au passage sûr. Les sceaux libérés sont conservés.',
-        );
-      }
-    }
-  }
-  const open = combat && emberVulnerable();
-  const t = ember.time * 0.22;
-  const attacking = combat && phase < 4;
-  const dest = new THREE.Vector3(
-    open || attacking ? 38 : 38 + Math.sin(t) * 9,
-    open ? 11 : 14 + Math.sin(t * 2),
-    open || attacking ? 12 : 16 + Math.cos(t) * 5,
-  );
-  ember.dragon.position.lerp(dest, Math.min(1, dt * 2.5));
-  ember.dragon.rotation.y =
-    open || attacking ? Math.PI : Math.atan2(-Math.cos(t), Math.sin(t) * 0.6);
-  const mouth = new THREE.Vector3(0, 0.5, -4.4);
-  ember.dragon.updateMatrixWorld();
-  ember.dragon.localToWorld(mouth);
-  ember.flames.forEach((flame, i) => {
-    flame.visible = combat && phase >= 3 && phase < 4;
-    if (flame.visible) {
-      const a = (i + ((ember.time * 8) % 1)) / 12;
-      flame.position.lerpVectors(mouth, ember.warning.position, a);
-      flame.scale.setScalar(0.6 + a * 2);
-      flame.rotation.set(ember.time + i, ember.time * 2, 0);
-    }
-  });
-  ember.wings.forEach(
-    (w, i) =>
-      (w.rotation.z =
-        (i === 0 ? -1 : 1) * (0.18 + Math.sin(ember.time * 3.4) * 0.3)),
-  );
-  ember.shield.visible = s.hits < 3;
-  ember.shield.material.color.set(open ? 0x64ffe0 : 0xc294ff);
-  ember.shield.material.opacity = open ? 0.85 : 0.24;
-  ember.shield.material.toneMapped = false;
-  ember.shield.rotation.y += dt * 0.6;
+  animateDragon(dt, arena && s.hits < 3);
   ember.lava.material.emissiveIntensity =
     0.55 + Math.sin(ember.time * 0.6) * 0.12;
   for (const p of ember.embers)
