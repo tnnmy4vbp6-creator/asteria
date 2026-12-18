@@ -95,9 +95,12 @@ var makeLegendModel = (() => {
     }
   }
 
-  function step(leg, hip, toe, angle, lift = 0) {
+  function step(leg, hip, halfDepth, centerZ, angle, lift = 0) {
+    // L’axe de la jambe passe derrière le centre de la semelle. Le talon
+    // et la pointe touchent le sol à des distances différentes du pivot.
+    const tilt = sin(angle);
     leg.rotation.x = angle;
-    leg.position.y = hip * cos(angle) + Math.abs(sin(angle)) * toe + lift;
+    leg.position.y = hip * cos(angle) + halfDepth * Math.abs(tilt) + centerZ * tilt + lift;
   }
 
   function golem(g) {
@@ -169,7 +172,7 @@ var makeLegendModel = (() => {
         core.scale.setScalar(1 + .11*sin(t*4));
         for (let i = 0; i < 2; i++) {
           const phase = stride*sides[i];
-          step(legs[i], 83, 40, phase*.32, Math.max(0, phase)*4);
+          step(legs[i], 83, 33.5, 6, phase*.32, Math.max(0, phase)*4);
           arms[i].rotation.x = acting ? -1.35 - .5*sin(t*9+i) : -.1 - phase*.38;
           arms[i].rotation.z = sides[i]*(.08 + .04*sin(t*2));
         }
@@ -401,7 +404,8 @@ var makeLegendModel = (() => {
         head.rotation.x = acting ? -.13 + .08*sin(t*10) : .04*sin(t*2.7);
         for (let i = 0; i < 2; i++) {
           const phase = stride*sides[i];
-          step(legs[i], 58, 23, phase*(mage ? .28 : .48), Math.max(0, phase)*4);
+          step(legs[i], 58, archer ? 14.5 : 18, archer ? 4 : 5,
+            phase*(mage ? .28 : .48), Math.max(0, phase)*4);
           const arm = arms[i];
           arm.rotation.z = sides[i]*((archer && !i ? .4 : .13) + (acting ? .18 : 0));
           if (marsh) arm.rotation.x = -1.2 - phase*.26 - (acting ? .48 : .12*sin(t*3+i));
@@ -704,7 +708,7 @@ var makeLegendModel = (() => {
   }
 
   function seahorse(g) {
-    const body = joint(g, 0, 65), head = joint(body, 0, 26, 4);
+    const body = joint(g, 0, 67), head = joint(body, 0, 26, 4);
     const fin = joint(body, 0, 1, -21), tail = joint(body, 0, -25, -5);
     const jade = 0x1ebab8, glass = 0x58e6e1, sea = 0x23879e, shell = 0xfe7597;
     box(body, sea, 0, -5, -4, 31, 41, 36);
@@ -743,7 +747,7 @@ var makeLegendModel = (() => {
     return {
       height: 1.37, radius: .34,
       animate(t, moving, acting) {
-        body.position.y = 65 + 4*sin(t*2.6);
+        body.position.y = 67 + 4*sin(t*2.6);
         body.rotation.x = moving ? .17 : .04*sin(t*2.3);
         head.rotation.y = .21*sin(t*2.1);
         head.rotation.x = acting ? -.4 : .05*sin(t*3);
@@ -974,7 +978,8 @@ var makeLegendModel = (() => {
         body.position.y = .8*sin(t*3) + stride*stride*(horse ? 3 : 2);
         for (let i = 0; i < 4; i++) {
           const phase = i===0 || i===3 ? stride : -stride;
-          step(legs[i], hip, width/2+8, phase*(cow ? .33 : .48), Math.max(0, phase)*4);
+          step(legs[i], hip, horse ? 13 : width/2+4, 3,
+            phase*(cow ? .33 : .48), Math.max(0, phase)*4);
         }
         head.rotation.y = .15*sin(t*1.7);
         head.rotation.x = (horse ? .19 : 0) + .05*sin(t*2.7) + .06*stride

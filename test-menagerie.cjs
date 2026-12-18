@@ -56,16 +56,29 @@ for (const id of ids) {
   animate(1.7, false, true);
   assert.notDeepEqual(pose(), idle, id + ' action');
   const extents = new THREE.Box3();
-  for (let frame = 0; frame < 96; frame++) {
-    animate(frame / 17, frame % 2 === 0, frame % 4 < 2);
+  const bounds = new THREE.Box3();
+  const floating = ['ray', 'fish', 'seahorse', 'bird', 'turtle', 'phoenix', 'watcher', 'wisp'].includes(id);
+  const hopping = id === 'slime' || id === 'rabbit';
+  function checkFrame(time, moving, acting) {
+    animate(time, moving, acting);
     assert(pose().every(Number.isFinite), id + ' invalid transform');
-    extents.union(new THREE.Box3().setFromObject(group, true));
+    bounds.setFromObject(group, true);
+    const contact = bounds.min.y;
+    assert(contact > -.001, id + ' underground ' + contact + ' at ' + time);
+    if (!floating && !(hopping && moving))
+      assert(contact < .001, id + ' off ground ' + contact + ' at ' + time);
+    extents.union(bounds);
   }
-  assert(extents.min.y > -0.001, id + ' underground ' + extents.min.y);
+  for (let frame = 0; frame < 192; frame++)
+    checkFrame(frame / 17, frame % 2 === 0, frame % 4 < 2);
+  // The tail, tilt and vertical bob all have different periods. Include
+  // a complete 20π-second cycle, especially the low point at 21.1875 s.
+  if (id === 'seahorse')
+    for (let frame = 0; frame <= 1024; frame++) checkFrame(frame / 16, false, false);
+  // Peak striding poses for the different walking speeds.
+  for (const speed of [5, 6, 8, 8.5, 10]) checkFrame(Math.PI / (2 * speed), true, false);
   assert(extents.max.y < height + 0.18, id + ' height ' + extents.max.y);
   assert(extents.max.y > height * 0.8, id + ' height ' + extents.max.y);
-  if (!['ray', 'fish', 'seahorse', 'bird', 'turtle', 'phoenix', 'watcher', 'wisp'].includes(id))
-    assert(extents.min.y < .001, id + ' does not touch the ground');
   animate(1.7, false, false);
   assert.deepEqual(pose(), idle, id + ' animations must be deterministic');
   group.position.set(3, 5, 6);
@@ -73,5 +86,6 @@ for (const id of ids) {
   animate(45, true, true);
   assert.deepEqual(group.position.toArray(), [3, 5, 6]);
   assert.equal(group.rotation.y, 1.4);
-  console.log('PASS', id, parts.length + ' meshes,', triangles + ' triangles');
+  const range = axis => [Math.floor(extents.min[axis] * 100), Math.ceil(extents.max[axis] * 100)];
+  console.log('PASS', id, parts.length + ' meshes,', triangles + ' triangles, cm X', range('x'), 'Z', range('z'));
 }
