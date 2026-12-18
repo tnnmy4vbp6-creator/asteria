@@ -6,6 +6,15 @@ Les huit programmes hors navigateur ont réussi. La dernière série locale a va
 
 Le [code testé](https://github.com/tnnmy4vbp6-creator/asteria/commit/91ed5dd) et les [durées de chaque scénario](docs/validation-v4.json) permettent de retrouver les contrôles. L’empreinte porte sur les fichiers de la distribution locale et les scripts de test. Les incidents relevés lors des passages précédents sont détaillés plus bas.
 
+## Vérification du site public
+
+La [distribution 4.0.0 sur GitHub Pages](https://github.com/tnnmy4vbp6-creator/asteria/commit/91cb3d8477a04e2df811c5fc8633b0a79f444b2a) a été contrôlée depuis [le lien HTTPS du jeu](https://tnnmy4vbp6-creator.github.io/asteria/jouer.html?v=4.0.0). Les 197 réponses, dont le service worker et ses 195 ressources, correspondent octet par octet à la compilation locale. La publication conserve désormais les fins de ligne des licences d’origine, y compris si Git est configuré pour convertir celles des fichiers texte sur Windows.
+
+- Sur les deux moteurs, le parcours tactile de Borin a déclenché l’indice et retrouvé l’erreur, la réussite assistée et l’étoile après le passage hors ligne.
+- En ligne, Chrome a vérifié les 45 rencontres du monde, les 25 repères dans une ancienne partie encombrée et la veillée. Chrome et WebKit ont tous deux validé le pont, la protection des œufs, le dragon, le vol, les coffres et la reprise hors connexion dans les îles.
+- Sur WebKit, le test d’Atlas par HTTPS a retrouvé son prénom dans le cadre à 22 px, l’inventaire et la quête avant et après le passage hors ligne.
+- En format tablette simulée de 1024 × 768 sur PC, les deux moteurs ont chargé la partie et repris hors connexion sans erreur de page. Sur ce parcours court en ligne, Chrome a donné 60 images par seconde et WebKit 19. Les premiers appuis ont eu lieu après 3,21 s et 3,58 s respectivement.
+
 ## Mesures sur la compilation du 18 décembre 2026
 
 Le test de démarrage utilise une tablette tactile simulée de 1024 × 768 sous Windows. Il ouvre le village, rejoint Zoé, lance le moulin, fabrique des planches puis chronomètre 90 intervalles entre deux images.

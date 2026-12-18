@@ -29,7 +29,9 @@ try {
     recursive: true,
     filter: (source) => path.basename(source) !== '.git',
   });
-  git(['add', '--all'], dir);
+  // Preserve the tested bytes, including CRLF in the original license files.
+  // This setting only applies to the temporary Pages index.
+  git(['-c', 'core.autocrlf=false', 'add', '--all'], dir);
   if (git(['status', '--porcelain'], dir)) {
     git(
       [
