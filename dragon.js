@@ -403,7 +403,21 @@ function makeDragonCaches() {
   });
 }
 function dragonTreasure() {
-  return dragonCaches.find((c) => !S.legends.treasures.includes(c.id));
+  return ember.caches.find((c) => !S.legends.treasures.includes(c.site.id));
+}
+// The dragon and the centre of each ring need the same clearance, including
+// the wing tips. A saved tower can be taller than the manual flight ceiling.
+function dragonClearance(cx, cz) {
+  let safe = 15;
+  for (let x = Math.max(0, cx - 7); x <= Math.min(VW - 1, cx + 7); x++)
+    for (let z = Math.max(0, cz - 7); z <= Math.min(VD - 1, cz + 7); z++)
+      for (let y = VH - 1; y > safe - 5; y--) {
+        if (world.get(x, y, z)) {
+          safe = y + 5;
+          break;
+        }
+      }
+  return safe;
 }
 function mountDragon() {
   if (!ember || S.ember.hits !== 3 || dragonMounted()) return;
@@ -437,6 +451,13 @@ function mountDragon() {
         };
   }
   $('dragonLand').onclick = landDragon;
+  // Recheck on each take-off. A player may build or remove a tower between flights.
+  for (const { site, anchor } of ember.caches) {
+    anchor.position.y = Math.max(
+      site.y,
+      dragonClearance(Math.floor(site.x), Math.floor(site.z)),
+    );
+  }
   ember.flight = { height: 19, bank: 0, speed: 0, age: 0, landing: null };
   player.pos.set(38.5, 8.15, 13);
   player.velY = 0;
@@ -489,7 +510,7 @@ function dragonMove(dt) {
     const progress = THREE.MathUtils.smoothstep(u, 0.13, 0.74);
     const { from, to } = landing;
     p.lerpVectors(from, to, progress);
-    const cruise = Math.max(from.y, 33);
+    const cruise = Math.max(from.y, VH + 4);
     p.y =
       from.y +
       (cruise - from.y) * THREE.MathUtils.smoothstep(u, 0, 0.25) -
@@ -528,20 +549,24 @@ function dragonMove(dt) {
     player.yaw += turn * dt * 1.35;
     p.x = clamp(p.x - Math.sin(player.yaw) * f.speed * dt, 6, 74);
     p.z = clamp(p.z - Math.cos(player.yaw) * f.speed * dt, 6, 74);
-    // Inspect the upcoming footprint as well as the centre. This also handles
-    // towers the player built previously on the mineable islands.
-    let safe = f.height;
+    // Blocks cannot change during flight. Scan only on entering a new cell.
     const cx = Math.floor(p.x),
       cz = Math.floor(p.z);
-    for (let x = Math.max(0, cx - 7); x <= Math.min(79, cx + 7); x++)
-      for (let z = Math.max(0, cz - 7); z <= Math.min(79, cz + 7); z++)
-        for (let y = VH - 1; y >= safe - 4; y--) {
-          if (world.get(x, y, z)) {
-            safe = y + 5;
-            break;
-          }
-        }
-    p.y += (safe - p.y) * Math.min(1, dt * 2.35);
+    if (cx !== f.cx || cz !== f.cz) {
+      f.cx = cx;
+      f.cz = cz;
+      f.clearance = dragonClearance(cx, cz);
+      // Start climbing before the ring even when the obstacle is on its far side.
+      for (const { site, anchor } of ember.caches) {
+        if (
+          anchor.position.y > site.y &&
+          Math.abs(cx - Math.floor(site.x)) <= 7 &&
+          Math.abs(cz - Math.floor(site.z)) <= 7
+        )
+          f.clearance = Math.max(f.clearance, anchor.position.y);
+      }
+    }
+    p.y += (Math.max(f.height, f.clearance) - p.y) * Math.min(1, dt * 2.35);
     for (const c of ember.caches) {
       if (S.legends.treasures.includes(c.site.id)) continue;
       if (p.distanceTo(c.anchor.position) < 4.4) {
@@ -557,7 +582,7 @@ function dragonMove(dt) {
   }
   ember.dragon.position.copy(p);
   ember.dragon.rotation.set(
-    clamp((f.height - p.y) * 0.055, -0.26, 0.3),
+    clamp((Math.max(f.height, f.clearance) - p.y) * 0.055, -0.26, 0.3),
     player.yaw,
     f.bank,
     'YXZ',
@@ -572,21 +597,24 @@ function dragonMove(dt) {
   hand.visible = false;
   nearObject = target = null;
   outline.visible = false;
-  const c = dragonTreasure();
+  const next = dragonTreasure();
   let label = 'Tous les coffres sont ouverts !';
   if (landing) label = 'Retour guidé vers l’arène';
-  else if (c) {
+  else if (next) {
+    const c = next.anchor.position;
     const ang = dragonHeading(Math.atan2(p.x - c.x, p.z - c.z) - player.yaw);
-    const arrow = Math.abs(ang) < 0.21 ? '↑' : ang > 0 ? '↶' : '↷';
-    const alt = p.y > c.y + 3 ? ' · Descends' : p.y < c.y - 3 ? ' · Monte' : '';
-    label =
-      arrow +
-      ' ' +
-      c.label +
-      ' · ' +
-      Math.round(Math.hypot(p.x - c.x, p.z - c.z)) +
-      ' m' +
-      alt;
+    const distance = Math.round(Math.hypot(p.x - c.x, p.z - c.z));
+    const arrow = distance < 2 ? '' : Math.abs(ang) < 0.21 ? '↑ ' : ang > 0 ? '↶ ' : '↷ ';
+    // Don't ask for an impossible descent while clearing an obstacle.
+    const alt =
+      p.y > c.y + 3 && f.clearance <= c.y + 3 && f.height > c.y + 3
+        ? ' · Descends'
+        : p.y < c.y - 3 && Math.max(f.height, f.clearance) < c.y - 3
+          ? ' · Monte'
+          : '';
+    // Keep the approach to a high ring visible on a narrow phone.
+    const range = alt && innerWidth < 500 ? '' : ' · ' + distance + ' m';
+    label = arrow + next.site.label + range + alt;
   }
   if ($('dragonCompass').textContent !== label) $('dragonCompass').textContent = label;
   return true;
@@ -1128,7 +1156,7 @@ function dragonWorkshop() {
         (b.onclick = () => {
           if (Number(b.dataset.prism) !== n)
             return error(
-              'ember:route',
+              'ember:colors',
               'Écoute encore le mot « ' + ['blue', 'yellow', 'red'][n] + ' ».',
             );
           b.disabled = true;
@@ -1137,8 +1165,8 @@ function dragonWorkshop() {
           feedback(n + ' / 3 cristaux alignés');
           if (n === 3)
             ready(
-              'ember:route',
-              'Blue à gauche, yellow au milieu, red à droite. Les trois rayons montrent où viser.',
+              'ember:colors',
+              'Bleu (blue) à gauche, jaune (yellow) au milieu, rouge (red) à droite. Les rayons montrent où viser.',
             );
         }),
     );

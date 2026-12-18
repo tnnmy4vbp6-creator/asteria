@@ -112,6 +112,7 @@ async function run() {
       await hand();
     }
     assert.equal(await page.evaluate(() => S.ember.route), 3);
+    const directions = await page.evaluate(() => S.practice['ember:route']);
     assert.equal(await page.evaluate(() => world.get(38, 6, 29)), 0);
     assert(
       await page.evaluate(() => {
@@ -190,6 +191,19 @@ async function run() {
         await tap('[data-prism="1"]');
         assert.equal(await page.evaluate(() => S.ember.charged), false);
         for (const j of [0, 1, 2]) await tap('[data-prism="' + j + '"]');
+        assert.deepEqual(await page.evaluate(() => S.practice['ember:route']), directions);
+        assert(
+          await page.evaluate(() => {
+            const colors = S.practice['ember:colors'];
+            return (
+              colors.errors === 1 &&
+              colors.successes === 1 &&
+              S.journal.includes('ember:colors') &&
+              S.notes['ember:colors'].includes('yellow')
+            );
+          }),
+          'colour instructions have a separate journal and learning history',
+        );
       } else {
         await tap('[data-feed="0"]');
         await tap('#dragonCheck');
@@ -290,7 +304,7 @@ async function run() {
     assert.equal(await page.evaluate(() => S.xp), xp, 'victory cannot pay twice');
     assert(
       await page.evaluate(() =>
-        ['science', 'route', 'grammar', 'problem'].every((k) => {
+        ['science', 'route', 'colors', 'grammar', 'problem'].every((k) => {
           const stats = S.practice['ember:' + k];
           return stats.errors > 0 && stats.successes > 0;
         }),
@@ -393,10 +407,15 @@ async function run() {
     assert.equal(await page.evaluate(() => world.get(31, 6, 44)), 3);
     // Load the same completed adventure as a pre-4.0 export. Auralis is
     // already free, but there is no record of a flight or a sky chest yet.
+    // Build a high tower directly under the first chest before the reload.
     await page.evaluate(() => {
+      for (let y = 6; y <= 25; y++) world.set(38, y, 39, 3, true);
       saveGame(false);
       const old = JSON.parse(localStorage.getItem(SAVE_KEY));
       delete old.legends;
+      delete old.practice['ember:colors'];
+      delete old.notes['ember:colors'];
+      old.journal = old.journal.filter((id) => id !== 'ember:colors');
       replacingSave = true;
       localStorage.setItem(SAVE_KEY, JSON.stringify(old));
     });
@@ -409,6 +428,86 @@ async function run() {
     await hand();
     await tap('#dragonRide');
     assert(await page.evaluate(() => dragonMounted() && S.legends.seen.includes('dragon')));
+    await page.waitForFunction(() => player.pos.y > 18);
+    assert(
+      await page.evaluate(
+        () =>
+          world.get(38, 25, 39) === 3 &&
+          ember.caches[0].anchor.position.y === 30 &&
+          $('dragonCompass').textContent.includes('Monte'),
+      ),
+      'the chest and compass both follow the player-built tower',
+    );
+    for (const [width, height] of [
+      [320, 568],
+      [844, 390],
+      [390, 720],
+    ]) {
+      await page.setViewportSize({ width, height });
+      assert(
+        await page.evaluate(() => {
+          const controls = [
+            'dragonUp',
+            'dragonDown',
+            'dragonLand',
+            'joystick',
+            'dragonCompass',
+          ].map($);
+          const bounds = controls.map((el) => el.getBoundingClientRect());
+          return bounds.every(
+            (b, i) =>
+              b.left >= 0 &&
+              b.top >= 0 &&
+              b.bottom <= innerHeight &&
+              b.right <= innerWidth &&
+              (i >= 3 ||
+                (b.height >= 44 && controls[i].scrollWidth <= controls[i].clientWidth)) &&
+              bounds
+                .slice(i + 1)
+                .every(
+                  (r) =>
+                    r.left >= b.right ||
+                    r.right <= b.left ||
+                    r.top >= b.bottom ||
+                    r.bottom <= b.top,
+                ),
+          );
+        }),
+        'legible flight controls at ' + width + ' × ' + height,
+      );
+    }
+    await capture('tower');
+    const startingEmeralds = await page.evaluate(() => S.inv.emerald);
+    // Fly the whole route with turn and forward inputs, without repositioning
+    // the player or overriding the normal height and pickup calculations.
+    for (const id of ['forge', 'portail', 'aiguille']) {
+      assert(
+        await page.evaluate((id) => {
+          const target = ember.caches.find((c) => c.site.id === id).anchor.position;
+          for (let i = 0; i < 270 && !S.legends.treasures.includes(id); i++) {
+            const diff = dragonHeading(
+              Math.atan2(player.pos.x - target.x, player.pos.z - target.z) - player.yaw,
+            );
+            keys.arrowleft = diff > 0.03;
+            keys.arrowright = diff < -0.03;
+            keys.arrowup = Math.abs(diff) < 0.15;
+            movePlayer(0.032);
+          }
+          keys.arrowup = keys.arrowleft = keys.arrowright = false;
+          return S.legends.treasures.includes(id) && player.pos.distanceTo(target) < 4.4;
+        }, id),
+        'sky chest reachable in flight: ' + id,
+      );
+    }
+    assert.equal(await page.evaluate(() => S.inv.emerald), startingEmeralds + 6);
+    assert.deepEqual(
+      await page.evaluate(() => JSON.parse(localStorage.getItem(SAVE_KEY)).legends.treasures),
+      ['forge', 'portail', 'aiguille'],
+    );
+    assert.equal(
+      await page.locator('#dragonCompass').textContent(),
+      'Tous les coffres sont ouverts !',
+    );
     await page.keyboard.press('e');
     await page.evaluate(() => {
       for (let i = 0; i < 280 && dragonMounted(); i++) movePlayer(0.032);

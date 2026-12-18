@@ -11,6 +11,12 @@ const emberDirections = {
 // The notebook also reads notes saved by the original three challenges.
 const emberLessons = [
   {
+    title: 'Les couleurs des cristaux',
+    practiceId: 'ember:colors',
+    explain:
+      'Blue veut dire bleu, yellow veut dire jaune et red veut dire rouge. Left indique la gauche et right la droite.',
+  },
+  {
     title: 'Les mots du dragon',
     practiceId: 'ember:grammar',
     explain:
@@ -623,7 +629,7 @@ function emberStage() {
       text: 'North → east → west. Balises activées : ' + s.route + ' / 3.',
     };
   if (dragonMounted()) {
-    const next = dragonTreasure();
+    const next = dragonTreasure()?.site;
     return {
       x: next?.x || 38.5,
       z: next?.z || 13,
