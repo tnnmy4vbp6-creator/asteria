@@ -7,15 +7,16 @@ const skillNames = {
   'wild:grow': 'Sciences · Faire pousser une récolte',
   'ember:bridge': 'Mathématiques · Le pont de braise',
   'ember:forge': 'Logique · Refroidir la forge',
+  'ember:colors': 'Anglais · Les couleurs des balises',
   'ember:route': 'Anglais · Les points cardinaux',
   'ember:grammar': 'Grammaire · Accorder le verbe',
-  'ember:science': 'Sciences · Magma et lave',
+  'ember:science': 'Sciences · Trajectoires et obstacles',
   'ember:problem': 'Problèmes · Les réserves du dragon',
   batch: 'Mathématiques · Doubler une recette',
   'mill-flow': 'Régler le débit',
   cargo: 'Préparer les livraisons',
 };
-function recordPractice(id, correct, now = Date.now()) {
+function recordPractice(id, correct, now = Date.now(), adjust) {
   const p = (S.practice[id] ??= {
     attempts: 0,
     successes: 0,
@@ -38,9 +39,11 @@ function recordPractice(id, correct, now = Date.now()) {
     p.level = Math.max(1, p.level - 1);
     p.next = now + 10 * 60000;
   }
+  adjust?.(p);
   saveGame(false);
 }
 function skillTitle(id) {
+  if (id.startsWith('legend:')) return lessonTitle(id.slice(7));
   if(id.startsWith('living:'))return LIVING_SKILLS[id.slice(7)]||'La vallée des inventeurs';
   if(id.startsWith('rest:'))return 'Construction · '+RESTORATION_CHAPTERS[+id.slice(5)].title;
   if(id.startsWith('build:'))return 'Géométrie · '+BUILD_PROJECTS[Number(id.slice(6))].name;
@@ -93,6 +96,7 @@ function parentPanel() {
       ' fabrications · ' +
       (S.learned.length + (S.living?.discoveries.length||0)+S.journal.filter(k=>k.startsWith('terrain:')).length) +
       ' découvertes de culture générale.</p>' +
+      (typeof legendParent==='function' ? legendParent() : '') +
       (topics.length ? '<h3>Les commandes du village</h3><ul>'+topics.join('')+'</ul>' : '') +
       (list.length
         ? '<div class="table-scroll"><table><thead><tr><th>Notion</th><th>Réussites / essais</th><th>Erreurs</th><th>Palier</th><th>Révision</th></tr></thead><tbody>' +

@@ -32,7 +32,7 @@ function livingJournal() {
   modal(
     'La vallée des inventeurs',
     'CONSTRUIRE · PRODUIRE · EXPLORER',
-    `<div class="living-stocks"><b>${s.stock.food} provisions / ${livingCapacity(living.reports)}</b><span>${s.stock.coins} pièces</span><span>${s.stock.metal} lingots</span></div><div class="living-cards">${LIVING_PLOTS.map((p, i) => `<button class="living-card" data-build="${i}"><small>${living.reports[i].ok ? 'EN SERVICE' : 'CHANTIER'}</small><b>${p.short}</b><span>${i === 0 ? 'Accueillir deux habitants' : i === 1 ? 'Cultiver six provisions par récolte' : 'Stocker trois provisions par case intérieure'}</span></button>`).join('')}</div><div class="living-route-list">${[
+    `<div class="living-stocks"><b>${countFr(s.stock.food,'provision')} / ${livingCapacity(living.reports)}</b><span>${countFr(s.stock.coins,'pièce')}</span><span>${countFr(s.stock.metal,'lingot')}</span></div><div class="living-cards">${LIVING_PLOTS.map((p, i) => `<button class="living-card" data-build="${i}"><small>${living.reports[i].ok ? 'EN SERVICE' : 'CHANTIER'}</small><b>${p.short}</b><span>${i === 0 ? 'Accueillir deux habitants' : i === 1 ? 'Cultiver six provisions par récolte' : 'Stocker trois provisions par case intérieure'}</span></button>`).join('')}</div><div class="living-route-list">${[
       ['cargo', 'Le port', 'Répartir les charges · échanger les récoltes'],
       ['forest', 'La forêt', 'Anglais oral · conduire l’expédition'],
       [
@@ -133,7 +133,7 @@ function livingTradePanel() {
   modal(
     'Le marché de Sami',
     'DES ÉCHANGES UTILES',
-    `<p>Réserves : <b>${S.living.stock.food} provisions · ${S.living.stock.coins} pièces · ${S.living.stock.metal} lingots</b></p><div class="living-trades"><button id="sellFood" ${S.living.stock.food >= 3 ? '' : 'disabled'}>Donner 3 provisions → recevoir 2 pièces</button><button id="buyGlass" ${S.living.stock.coins >= 2 ? '' : 'disabled'}>Donner 2 pièces → recevoir 12 verres</button><button id="buyStone" ${S.living.stock.coins >= 1 ? '' : 'disabled'}>Donner 1 pièce → recevoir 16 pierres</button><button id="forgeTool" ${S.living.stock.metal >= 3 ? '' : 'disabled'}>Donner 3 lingots → fabriquer une pioche de fer</button></div><p>Les récoltes alimentent le marché. Les expéditions du volcan rapportent des lingots. Les quantités affichées sont réellement retirées et ajoutées.</p><button class="secondary" id="tradeCargo">Préparer le prochain convoi</button>`,
+    `<p>Réserves : <b>${countFr(S.living.stock.food,'provision')} · ${countFr(S.living.stock.coins,'pièce')} · ${countFr(S.living.stock.metal,'lingot')}</b></p><div class="living-trades"><button id="sellFood" ${S.living.stock.food >= 3 ? '' : 'disabled'}>Donner 3 provisions → recevoir 2 pièces</button><button id="buyGlass" ${S.living.stock.coins >= 2 ? '' : 'disabled'}>Donner 2 pièces → recevoir 12 verres</button><button id="buyStone" ${S.living.stock.coins >= 1 ? '' : 'disabled'}>Donner 1 pièce → recevoir 16 pierres</button><button id="forgeTool" ${S.living.stock.metal >= 3 ? '' : 'disabled'}>Donner 3 lingots → fabriquer une pioche de fer</button></div><p>Les récoltes alimentent le marché. Les expéditions du volcan rapportent des lingots. Les quantités affichées sont réellement retirées et ajoutées.</p><button class="secondary" id="tradeCargo">Préparer le prochain convoi</button>`,
   );
   $('sellFood').onclick = () => {
     if (S.living.stock.food < 3) return;
@@ -554,7 +554,7 @@ function livingCargoIntro() {
   modal(
     'Le prochain convoi',
     'SAMI · PORT DES ÉCHANGES',
-    `<p>Les explorateurs attendent des vivres et du bois. Répartis la cargaison sans dépasser la masse prévue pour chaque chariot.</p><p>Le départ consomme <b>3 provisions</b> de ton village et rapporte <b>4 pièces et 12 planches</b>. La cargaison manipulée appartient à la caravane.</p><p>Réserves : ${S.living.stock.food} provisions.</p><div class="row"><button class="primary" id="cargoStart" ${S.living.stock.food >= 3 ? '' : 'disabled'}>Charger les chariots</button><button class="secondary" id="cargoMarket">Voir les échanges</button><button class="secondary" id="cargoGarden">Voir les cultures</button></div>`,
+    `<p>Les explorateurs attendent des vivres et du bois. Répartis la cargaison sans dépasser la masse prévue pour chaque chariot.</p><p>Le départ consomme <b>3 provisions</b> de ton village et rapporte <b>4 pièces et 12 planches</b>. La cargaison manipulée appartient à la caravane.</p><p>Réserves : ${countFr(S.living.stock.food,'provision')}.</p><div class="row"><button class="primary" id="cargoStart" ${S.living.stock.food >= 3 ? '' : 'disabled'}>Charger les chariots</button><button class="secondary" id="cargoMarket">Voir les échanges</button><button class="secondary" id="cargoGarden">Voir les cultures</button></div>`,
   );
   $('cargoStart').onclick = () => startLivingChallenge('cargo');
   $('cargoMarket').onclick = livingTradePanel;
@@ -623,6 +623,7 @@ function finishLivingChallenge(message) {
     S.living.stock.coins += 4;
     give({ plank: 12 });
     S.living.deliveries++;
+    S.legends.supplies=Math.min(999,S.legends.supplies+2);
   }
   if (kind === 'forest') give({ wood: 12, seed: 4 });
   if (kind === 'fossils') {

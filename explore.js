@@ -250,7 +250,7 @@ function updateSky() {
   if (!world.wildChunks || !exploration) return;
   const { sky } = exploration,
     u = sky.material.uniforms;
-  const phase = playing ? (S.time % 720) / 720 : 0.19,
+  const phase = typeof siege!=='undefined'&&siege ? .519 : playing ? (S.time % 720) / 720 : 0.19,
     altitude = Math.sin(phase * Math.PI * 2),
     light = Math.max(0, altitude);
   const sunset = Math.pow(1 - Math.min(1, Math.abs(altitude) * 2.5), 2);
@@ -404,6 +404,7 @@ function wildInteract(t) {
 }
 
 function wildArrive(x, y, z, yaw = 0, pitch = -0.12) {
+  if(typeof leaveSaddle==="function"){leaveSaddle();stopDefense();}
   for (let r = 0; r <= 5; r++)
     for (let dx = -r; dx <= r; dx++)
       for (let dz = -r; dz <= r; dz++) {
@@ -968,7 +969,7 @@ function tickRoamers(dt) {
       S.time % 720 > 345 &&
       S.time % 720 < 713 &&
       !S.creative &&
-      !S.settings.peaceful;
+      !S.settings.peaceful && !(typeof siege!=='undefined'&&siege);
   const away = !wildCore(player.pos.x, player.pos.z);
   e.roamers ??= [];
   if (!night || !away) {

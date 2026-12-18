@@ -269,6 +269,8 @@ function doJob(v, s, review = false) {
 }
 function goToJob(job) {
   if (!job) return;
+  if(typeof leaveSaddle==='function'){leaveSaddle();stopDefense();}
+  if(typeof living!=='undefined'&&living)leaveLiving();
   S.voyageGuide = true;
   closeModal();
   const actor = characters.find((c) => c.npc.id === job.npc.id);

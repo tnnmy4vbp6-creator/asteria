@@ -271,8 +271,8 @@ function builderConflict(cells) {
   if (!S.creative && (S.inv[S.builder.material] || 0) < cells.length)
     return (
       'Il faut ' +
-      cells.length +
-      ' pièces de ce matériau. Le sac contient ' +
+      countFr(cells.length, 'pièce') +
+      ' de ce matériau. Le sac contient ' +
       (S.inv[S.builder.material] || 0) +
       '.'
     );
@@ -304,7 +304,7 @@ function updateBuildPreview() {
     key = JSON.stringify([S.builder, origin, problem, world.isEmber]);
   if (cells.every((p) => world.get(p.x, p.y, p.z) === p.id)) {
     clearBuildPreview();
-    $('buildStatus').textContent = '✓ ' + cells.length + ' pièces posées';
+    $('buildStatus').textContent = '✓ ' + countFr(cells.length, 'pièce posée', 'pièces posées');
     return;
   }
   if (key === buildPreviewKey) return;
@@ -342,9 +342,7 @@ function updateBuildPreview() {
   }
   $('buildStatus').textContent =
     (problem ? '✕ ' : '＋ ') +
-    cells.length +
-    ' pièce' +
-    (cells.length > 1 ? 's' : '') +
+    countFr(cells.length, 'pièce') +
     ' · ' +
     BUILD_PATTERNS[S.builder.pattern];
 }
@@ -374,7 +372,7 @@ function placeBuild() {
   sfx('place');
   clearBuildPreview();
   updateHUD();
-  toast(cells.length + ' pièces posées. Tu peux annuler avec ↶.');
+  toast(countFr(cells.length, 'pièce posée', 'pièces posées') + '. Tu peux annuler avec ↶.');
 }
 function undoBuild() {
   const last = buildUndo.at(-1);
@@ -448,7 +446,7 @@ function builderPanel() {
       .join('')}</div>
     <p class="muted">Les dimensions grisées sont calculées par le motif. La largeur détermine le côté de la pyramide, le diamètre de la tour et la hauteur des deux pentes du toit. Les motifs utilisent des cubes, sauf le toit qui combine cubes et prismes. « Une pièce », « Ligne » et « Mur » utilisent la forme choisie. Maximum 400 pièces par pose.</p>
     <label class="ember-option"><input id="buildMirror" type="checkbox" ${s.mirror ? 'checked' : ''}> En pose d’une pièce, ajouter sa jumelle à deux cases : une case centrale reste libre.</label>
-    <div class="banner"><b id="buildCount">${count} pièces · ${material.name}</b><p>L’aperçu vert indique une place libre ; le rouge signale un obstacle ou un manque de matériaux. Tourne avec ↻ ou R, pose avec ＋ ou B, annule avec ↶.</p></div>
+    <div class="banner"><b id="buildCount">${countFr(count, 'pièce')} · ${material.name}</b><p>L’aperçu vert indique une place libre ; le rouge signale un obstacle ou un manque de matériaux. Tourne avec ↻ ou R, pose avec ＋ ou B, annule avec ↶.</p></div>
     <div class="row"><button class="primary" id="buildStart">Construire dans le monde</button><button class="secondary" id="buildFree">Viser librement</button><button class="secondary" id="buildStop">Ranger les outils</button></div>`,
   );
   $('buildLibrary').onclick = builderPanel;
@@ -501,8 +499,8 @@ function builderPanel() {
     s.mirror = $('buildMirror').checked;
     $('buildCount').textContent = !valid
       ? 'Choisis des dimensions entières entre 1 et 7.'
-      : builderCells(s, { x: 0, y: 0, z: 0 }).length +
-        ' pièces · ' +
+      : countFr(builderCells(s, { x: 0, y: 0, z: 0 }).length, 'pièce') +
+        ' · ' +
         BUILD_MATERIALS.find((m) => m.key === s.material).name;
     saveGame(false);
     return valid;
@@ -594,6 +592,7 @@ function legacyBuilderJournal() {
   };
 }
 function visitBuildProject(i) {
+  if(typeof leaveSaddle==='function'){leaveSaddle();stopDefense();}
   if (ember) leaveEmber();
   const p = buildPlot(i);
   if (!p) return;
@@ -659,7 +658,7 @@ function checkBuildProject() {
     modal(
       'Observe ton chantier',
       'LA CONSTRUCTION N’EST PAS ENCORE CONFORME',
-      `<p>${check.missing} emplacement(s) manquent ou ont une forme différente. ${check.extra} pièce(s) dépassent le modèle demandé.</p><p>Le plan demande ${p.width} × ${p.depth} × ${p.height} blocs. Vérifie la largeur, la profondeur, la hauteur et l’orientation. Annule la dernière pose avec ↶ si tu veux la reprendre.</p><button class="primary" id="repairBuild">Retour aux outils</button>`,
+      `<p>${check.missing ? countFr(check.missing, 'case à compléter ou à corriger.', 'cases à compléter ou à corriger.') : ''} ${check.extra ? countFr(check.extra, 'pièce en trop.', 'pièces en trop.') : ''}</p><p>Le plan demande ${p.width} × ${p.depth} × ${p.height} blocs. Vérifie la largeur, la profondeur, la hauteur et l’orientation. Annule la dernière pose avec ↶ si tu veux la reprendre.</p><button class="primary" id="repairBuild">Retour aux outils</button>`,
     );
     $('repairBuild').onclick = builderPanel;
     return;
@@ -986,6 +985,7 @@ function drawBuilderMap(g, w, h, large) {
   }
 }
 function visitBuilderLandmark(i) {
+  if(typeof leaveSaddle==='function'){leaveSaddle();stopDefense();}
   if (ember) leaveEmber();
   const site = builderSites[i];
   if (!site) return;

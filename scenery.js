@@ -51,10 +51,26 @@ function dressVillageScenery() {
         name.startsWith('plant') ? 0.7 : name.startsWith('rock') ? 0.4 : 0.45,
       );
     }
-  add('workbench-anvil', 41, 51, 1.2, 6);
-  add('tool-pickaxe', 39.8, 51.5, 0.65);
-  add('tool-axe', 26.5, 39.5, 0.7);
-  add('resource-wood', 28, 41, 1.3);
+  // Inside buildings top() would place tools on the roof. Identify the
+  // floor or counter and retain its original support in the anchor list.
+  function inside(name,x,z,size){
+    const a=Math.floor(x),b=Math.floor(z);
+    for(const y of [6,5]){
+      if(!world.solid(a,y-1,b)||world.get(a,y,b))continue;
+      add(name,x,z,size,y);
+      objects.at(-1).anchor=[a,y-1,b,world.get(a,y-1,b)];
+      return;
+    }
+  }
+  inside('workbench-anvil',41.5,51.5,1.1);
+  inside('workbench-grind',39.5,52.5,.92);
+  inside('bottle',41.5,39.5,.43);
+  inside('bottle-large',42.5,39.5,.65);
+  inside('bottle',28.5,38.5,.43);
+  inside('bedroll-packed',23.5,62.5,.75);
+  inside('tool-pickaxe', 39.8, 51.5, 0.65);
+  inside('tool-axe', 26.5, 39.5, 0.7);
+  inside('resource-wood', 28, 41, 1.3);
   add('log_stack', 22, 52, 1.4);
   add('bucket', 32, 47, 0.6);
   add('canoe', 52, 59, 2.8, 3.4);

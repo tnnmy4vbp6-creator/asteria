@@ -3,7 +3,7 @@ let stickController=null;
 function wireGameTouches() {
   const taps = new Map();
   const options = { capture: true, passive: false };
-  const actionAt = (el) => el?.closest('#hud button, #interactPrompt');
+  const actionAt = (el) => el?.closest('#hud button, #interactPrompt, #minimap');
   document.addEventListener('touchstart', (e) => {
     if (!playing || paused) return;
     // Claim gameplay touches before iOS can combine them into a page gesture.

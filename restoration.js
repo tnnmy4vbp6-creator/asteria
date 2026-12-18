@@ -407,6 +407,7 @@ function restorationIntro() {
   $('restFree').onclick = builderPanel;
 }
 function visitRestoration(index) {
+  if(typeof leaveSaddle==='function'){leaveSaddle();stopDefense();}
   if (!restoration) return;
   S.restoration.started = true;
   S.voyageGuide = false;

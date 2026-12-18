@@ -745,19 +745,19 @@ function tappedActor(point, reach) {
   let actor = null;
   for (const a of interactive) {
     if (
-      !a.group?.visible ||
+      !a.group?.visible || a===mountedHorse ||
       (!a.name && a.kind !== 'animal') ||
       a.pos.distanceToSquared(player.pos) > 3.3 ** 2
     )
       continue;
-    const r = a.name ? 0.39 : Math.min(0.62, animalRadius(a.type)),
-      h = a.name
+    const r = a.radius || (a.name ? 0.39 : Math.min(0.62, animalRadius(a.type))),
+      h = a.tall || (a.name
         ? 2.16
         : a.type === 'wisp' || a.type === 'watcher'
           ? 1.86
           : a.type === 'chicken'
             ? 0.98
-            : 1.26;
+            : 1.26);
     const box = new THREE.Box3(
       a.pos.clone().add(new THREE.Vector3(-r, 0, -r)),
       a.pos.clone().add(new THREE.Vector3(r, h, r)),

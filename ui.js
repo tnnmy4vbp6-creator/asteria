@@ -197,6 +197,12 @@ function updateHUD() {
   if(typeof living!=='undefined'&&living){n=livingHUD();distance=Math.round(Math.hypot(n.x-player.pos.x,n.z-player.pos.z));}
   if(!world.wildChunks&&$('boardBoat'))$('boardBoat').hidden=true;
   if(world.wildChunks&&typeof exploreHUD==='function'){const wild=exploreHUD();if(wild){n=wild;distance=Math.round(Math.hypot(n.x-player.pos.x,n.z-player.pos.z));}}
+  if(typeof activeResident==='function'&&n.id&&activeResident(n.id)){
+    const o=activeResident(n.id);
+    n={...n,x:o.pos.x-.5,z:o.pos.z-.5};
+    distance=Math.round(o.pos.distanceTo(player.pos));
+    $('waypointText').textContent=n.name+' · '+distance+' m';
+  }
   let angle = ((((player.yaw * 180) / Math.PI) % 360) + 360) % 360;
   $('compassDir').textContent =
     angle < 45 || angle > 315
@@ -228,6 +234,10 @@ function updateHUD() {
   drawMap($('minimap'));
   if(typeof builderHUD==='function')builderHUD();
   if(typeof restorationHUD==='function')restorationHUD();
+  if(typeof legendStatus==='function'){
+    const chosen=legendStatus(n,distance);
+    if(chosen){n=chosen;distance=Math.hypot(n.x-player.pos.x,n.z-player.pos.z);}
+  }
   let v = new THREE.Vector3(
       n.x + 0.5,
       terrainHeight(world,n.x,n.z) + 5,
@@ -332,8 +342,9 @@ function drawMap(canvas, large = false) {
   ];
   NPCS.forEach((n, i) => {
     g.fillStyle = colors[i];
-    let x = ((n.x + 0.5) / 80) * w,
-      z = ((n.z + 0.5) / 80) * h;
+    const pos=typeof activeResident==='function'&&activeResident(n.id)?.pos;
+    let x = ((pos?pos.x:n.x+.5) / 80) * w,
+      z = ((pos?pos.z:n.z+.5) / 80) * h;
     g.fillRect(x - 3, z - 3, 6, 6);
     if (large) {
       g.font = 'bold 12px Arial';
@@ -481,6 +492,10 @@ function inventory(tab = 'craft') {
   );
 }
 function quests() {
+  openLocalJournal();
+  if(typeof townAtlasLinks==="function")townAtlasLinks();
+}
+function openLocalJournal() {
   if(typeof living!=='undefined'&&living){livingJournal();return;}
   if(S.builder?.project>=0&&!world.isEmber){builderJournal();return;}
   if (typeof ember !== 'undefined' && ember) { emberJournal(); return; }
@@ -523,6 +538,7 @@ function quests() {
     (b) =>
       (b.onclick = () => {
         S.millDismissed = true;
+        if(typeof guideLegend!=='undefined')guideLegend=null;
         S.voyageGuide = false;
         S.tracked = b.dataset.track;
         closeModal();
@@ -534,6 +550,10 @@ function quests() {
   );
 }
 function showMap() {
+  openLocalMap();
+  if(typeof townAtlasLinks==="function")townAtlasLinks();
+}
+function openLocalMap() {
   if(world.wildChunks&&(!wildCore(player.pos.x,player.pos.z)||S.wilds.guide||S.wilds.marker)){wildAtlas();return;}
   if(typeof living!=='undefined'&&living){livingJournal();return;}
   if (typeof ember !== 'undefined' && ember) {
@@ -1056,10 +1076,11 @@ function notebook() {
       if(type==='living'&&LIVING_SKILLS[id])return {title:LIVING_SKILLS[id],text:S.notes[key]||'Une découverte dans la vallée des inventeurs.'};
       if(type==='rest'&&RESTORATION_CHAPTERS[+id])return {title:RESTORATION_CHAPTERS[+id].title,text:RESTORATION_CHAPTERS[+id].lesson};
       if(type==='build'&&BUILD_PROJECTS[+id])return {title:BUILD_PROJECTS[+id].name,text:BUILD_PROJECTS[+id].explain};
+      if(type==='legend'&&legendSpecies.includes(id))return {title:lessonTitle(id),text:S.notes[key]||beastBook[id][5]};
       if (type === 'ember') {
         const facts={plan:['Le rectangle du pont','6 rangées de 3 blocs forment un sol de 18 blocs. La longueur multipliée par la largeur donne le nombre de cases.'],forge:['Additionner des débits','2 litres par minute et 4 litres par minute donnent ensemble 6 litres par minute.'],route:['Les points cardinaux en anglais','North : nord. East : est. West : ouest. South : sud. Sur la carte, le nord est en haut.']};
         const c=emberLessons.find(c=>c.practiceId===key);
-        return c ? {title:c.title,text:S.notes[key]||c.explain} : facts[id] ? {title:facts[id][0],text:facts[id][1]} : null;
+        return c ? {title:c.title,text:S.notes[key]||c.explain} : facts[id] ? {title:facts[id][0],text:S.notes[key]||facts[id][1]} : null;
       }
       if (type === 'terrain' && Object.hasOwn(fieldLessons,id)) return {title:fieldLessons[id][0],text:fieldLessons[id][1]};
       if (type === 'v') {
@@ -1139,7 +1160,21 @@ function chestUI(t) {
       }),
   );
 }
-function interact() {
+function interact(){
+  const o=nearObject;
+  if (paused||!playing)return;
+  if(typeof siege!=='undefined'&&siege)return defensePulse(o);
+  if(o?.kind==='beast')return meetLegend(o);
+  if(o?.kind==='resident')return requestResident(o.citizen);
+  if(o?.kind==='service')return legendAtlas('missions');
+  if(o?.citizen&&typeof guideLegend!=='undefined'&&guideLegend===o.citizen){
+    guideLegend=null;return requestResident(o.citizen);
+  }
+  if(o?.kind==='animal'&&['watcher','slime','wisp'].includes(o.type)&&typeof legendSeen==='function')legendSeen(o.type);
+  standardInteract();
+  if(o?.citizen&&typeof personalLink==='function')personalLink(o);
+}
+function standardInteract() {
   if (paused || !playing) return;
   let o = nearObject;
   if(o?.kind==='ranger'){lighthouseBook();return;}
@@ -1156,6 +1191,7 @@ function interact() {
   }
   if (!o) {
     if (target?.id === 23) {
+      S.settings.peaceful=true;
       S.time = Math.floor(S.time / 720) * 720 + 780;
       S.health = 100;
       S.energy = 100;
@@ -1347,7 +1383,7 @@ function guide() {
   modal(
     'Bienvenue, explorateur',
     'LES PREMIERS PAS',
-    `<div class="two-col"><div><h3>La lumière de la baie</h3><p>Choisis <b>Explorer les terres sauvages</b>. Touche Ilda, sous le toit du camp, puis écoute sa mission. Ouvre la carte pour passer de la galerie au four et au phare. Une fois la lumière revenue, monte à bord pour aider le village.</p><p>Dans le sac, touche un objet puis sa case, ou fais glisser son image. À l’établi, pose tes matériaux sur le modèle. Tu peux aussi le masquer pour essayer de mémoire.</p><h3>Ta première aventure au village</h3><p>1. Avance vers le village et parle aux habitants avec <kbd>E</kbd>.<br>2. Maintiens le clic sur une bûche pour récolter du bois.<br>3. Ouvre <kbd>I</kbd>, fabrique des planches, des bâtons puis une pioche.<br>4. Extrais de la pierre, améliore tes outils et aide les cinq gardiens.</p><p>La meilleure pioche s’utilise automatiquement. Pour le fer, il faut une pioche en pierre. Pour les cristaux, une pioche en fer.</p><h3>Construis ton refuge</h3><p>Choisis un bloc avec les touches <kbd>1</kbd> à <kbd>8</kbd>, puis fais un clic droit ou appuie sur <kbd>B</kbd> pour le poser. Dans le sac, tu peux choisir les objets de la barre.</p></div><div><h3>Les commandes</h3><div class="requirements"><span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> : déplacements</span><span><kbd>↑ ↓</kbd> : avancer / reculer · <kbd>← →</kbd> : tourner</span><span>Souris : regarder après un clic dans le monde</span><span>Glisser le doigt ou la souris : regarder sans capture</span><span><kbd>Espace</kbd> : sauter · <kbd>Maj</kbd> : courir</span><span><kbd>E</kbd> : parler, ouvrir, planter, arroser</span><span><kbd>I</kbd> : fabrication et sac · <kbd>J</kbd> : quêtes</span><span><kbd>M</kbd> : carte · <kbd>L</kbd> : carnet</span><span><kbd>Échap</kbd> : menu / libérer la souris</span></div><p>Sur écran tactile, glisse pour regarder. Dans le monde principal, touche brièvement une face pour y poser un bloc ou garde le doigt immobile pour le miner. Les boutons ⛏ et ＋ restent disponibles. En créatif, touche Vol ou V, puis ↑ ou Espace pour monter et ↓ ou Maj pour descendre.</p><p class="muted">La partie se sauvegarde sur cet appareil. Le menu permet aussi de l’exporter. Une erreur dans une épreuve ne retire aucun objet ni point.</p></div></div><button class="primary" id="guideClose">J’ai compris</button>`,
+    `<div class="l-banner"><b>Le réveil des légendes</b><p>Touche la mini-carte, puis « Habitants ». Choisis Borin et rejoins-le. Touche la main et termine le géant comme dans un miroir. Le golem t’aidera pendant la veillée.</p><p>Chaque défi allume une étoile. Tu peux demander un indice ou écouter la consigne. À quinze étoiles, retrouve les habitants au marché.</p></div><div class="two-col"><div><h3>La lumière de la baie</h3><p>Choisis <b>Terres sauvages</b>. Touche Ilda, sous le toit du camp, puis écoute sa mission. Ouvre la carte pour passer de la galerie au four et au phare. Une fois la lumière revenue, monte à bord pour aider le village.</p><p>Dans le sac, touche un objet puis sa case, ou fais glisser son image. À l’établi, pose tes matériaux sur le modèle. Tu peux aussi le masquer pour essayer de mémoire.</p><h3>Ta première aventure au village</h3><p>1. Avance vers le village et parle aux habitants avec <kbd>E</kbd>.<br>2. Maintiens le clic sur une bûche pour récolter du bois.<br>3. Ouvre <kbd>I</kbd>, fabrique des planches, des bâtons puis une pioche.<br>4. Extrais de la pierre, améliore tes outils et aide les cinq gardiens.</p><p>La meilleure pioche s’utilise automatiquement. Pour le fer, il faut une pioche en pierre. Pour les cristaux, une pioche en fer.</p><h3>Construis ton refuge</h3><p>Choisis un bloc avec les touches <kbd>1</kbd> à <kbd>8</kbd>, puis fais un clic droit ou appuie sur <kbd>B</kbd> pour le poser. Dans le sac, tu peux choisir les objets de la barre.</p></div><div><h3>Les commandes</h3><div class="requirements"><span><kbd>ZQSD</kbd> / <kbd>WASD</kbd> : déplacements</span><span><kbd>↑ ↓</kbd> : avancer / reculer · <kbd>← →</kbd> : tourner</span><span>Souris : regarder après un clic dans le monde</span><span>Glisser le doigt ou la souris : regarder sans capture</span><span><kbd>Espace</kbd> : sauter · <kbd>Maj</kbd> : courir</span><span><kbd>E</kbd> : parler, ouvrir, planter, arroser</span><span><kbd>I</kbd> : fabrication et sac · <kbd>J</kbd> : quêtes</span><span><kbd>M</kbd> : carte · <kbd>L</kbd> : carnet</span><span><kbd>Échap</kbd> : menu / libérer la souris</span></div><p>Sur écran tactile, glisse pour regarder. Dans le monde principal, touche brièvement une face pour y poser un bloc ou garde le doigt immobile pour le miner. Les boutons ⛏ et ＋ restent disponibles. En créatif, touche Vol ou V, puis ↑ ou Espace pour monter et ↓ ou Maj pour descendre.</p><p class="muted">La partie se sauvegarde sur cet appareil. Le menu permet aussi de l’exporter. Une erreur dans une épreuve ne retire aucun objet ni point.</p></div></div><button class="primary" id="guideClose">J’ai compris</button>`,
   );
   $('guideClose').onclick = closeModal;
 }
@@ -1355,7 +1391,7 @@ function settings() {
   modal(
     'Une pause au village',
     'MENU & OPTIONS',
-    `<div class="row"><button class="primary" id="resume">Reprendre</button><button class="secondary" id="guide">Comment jouer</button><button class="secondary" id="parentMenu">Espace parent</button><button class="secondary" id="mapMenu">Carte</button></div><div class="settings-row"><label for="difficulty">Difficulté des énigmes<small>Curieux : accompagné · Aventurier : plusieurs étapes · Expert : défis plus exigeants</small></label><select id="difficulty"><option value="1">Curieux</option><option value="2">Aventurier</option><option value="3">Expert</option></select></div><div class="settings-row"><label for="peaceful">Créatures nocturnes<small>En Petite aventure, les veilleurs de brume rôdent la nuit près de la mine et au sud du village. Monte un mur pour te cacher ou pose une torche pour les faire reculer.</small></label><select id="peaceful"><option value="true">Paisible</option><option value="false">Petite aventure</option></select></div><div class="row" id="nightTrip" hidden><button class="secondary" id="waitNight">Attendre le crépuscule</button></div><div class="settings-row"><label for="quality">Qualité graphique<small>Allégée : sans ombres, pour les appareils moins puissants.</small></label><select id="quality"><option value="auto">Automatique</option><option value="medium">Moyenne</option><option value="high">Élevée</option><option value="low">Allégée</option></select></div><div class="settings-row"><label for="music">Musique du village</label><select id="music"><option value="true">Activée</option><option value="false">Désactivée</option></select></div><div class="settings-row"><label for="sound">Effets sonores</label><select id="sound"><option value="true">Activés</option><option value="false">Désactivés</option></select></div><div class="settings-row"><label for="sensitivity">Sensibilité de la souris</label><select id="sensitivity"><option value="0.6">Douce</option><option value="1">Normale</option><option value="1.5">Rapide</option></select></div><div class="row" style="margin-top:25px"><button class="secondary" id="exportSave">Exporter la partie</button><button class="secondary" id="importButton">Importer une partie</button><button class="secondary" id="respawn">Retour au village</button><button class="secondary" id="freeBuild">${profile.mode === 'creative' ? 'Reprendre mon aventure' : 'Ouvrir mon monde créatif'}</button><button class="secondary danger" id="newGame">Nouvelle partie</button></div><p class="muted">Progression, inventaire, cultures et constructions sont sauvegardés localement. L’export permet de les garder ou de les transférer vers un autre navigateur.</p>`,
+    `<div class="row"><button class="primary" id="resume">Reprendre</button><button class="secondary" id="guide">Comment jouer</button><button class="secondary" id="parentMenu">Espace parent</button><button class="secondary" id="mapMenu">Carte</button></div><div class="settings-row"><label for="difficulty">Difficulté des énigmes<small>Curieux : accompagné · Aventurier : plusieurs étapes · Expert : défis plus exigeants</small></label><select id="difficulty"><option value="1">Curieux</option><option value="2">Aventurier</option><option value="3">Expert</option></select></div><div class="settings-row"><label for="peaceful">Créatures nocturnes<small>En Petite aventure, pour une nuit seulement, les veilleurs de brume rôdent la nuit près de la mine et au sud du village. Monte un mur pour te cacher ou pose une torche pour les faire reculer.</small></label><select id="peaceful"><option value="true">Paisible</option><option value="false">Petite aventure</option></select></div><div class="row" id="nightTrip" hidden><button class="secondary" id="waitNight">Attendre le crépuscule</button></div><div class="settings-row"><label for="quality">Qualité graphique<small>Allégée : sans ombres, pour les appareils moins puissants.</small></label><select id="quality"><option value="auto">Automatique</option><option value="medium">Moyenne</option><option value="high">Élevée</option><option value="low">Allégée</option></select></div><div class="settings-row"><label for="music">Musique du village</label><select id="music"><option value="true">Activée</option><option value="false">Désactivée</option></select></div><div class="settings-row"><label for="sound">Effets sonores</label><select id="sound"><option value="true">Activés</option><option value="false">Désactivés</option></select></div><div class="settings-row"><label for="sensitivity">Sensibilité de la souris</label><select id="sensitivity"><option value="0.6">Douce</option><option value="1">Normale</option><option value="1.5">Rapide</option></select></div><div class="row" style="margin-top:25px"><button class="secondary" id="exportSave">Exporter la partie</button><button class="secondary" id="importButton">Importer une partie</button><button class="secondary" id="respawn">Retour au village</button><button class="secondary" id="freeBuild">${profile.mode === 'creative' ? 'Reprendre mon aventure' : 'Ouvrir mon monde créatif'}</button><button class="secondary danger" id="newGame">Nouvelle partie</button></div><p class="muted">Progression, inventaire, cultures et constructions sont sauvegardés localement. L’export permet de les garder ou de les transférer vers un autre navigateur.</p>`,
   );
   for (let k of [
     'difficulty',
@@ -1451,6 +1487,6 @@ function credits() {
   modal(
     'Un monde pour apprendre',
     'À PROPOS D’ASTÉRIA',
-    `<p>Astéria est une aventure indépendante de construction et de découverte, inspirée du genre des jeux de blocs. Elle n’est ni un produit Minecraft, ni un jeu officiel de Mojang ou Microsoft.</p><p>Le moulin et le village sont créés pour Astéria. Les décors du hameau, outils, cultures et végétaux viennent des packs Nature Kit et Survival Kit de Kenney ; les boutons et sons utilisent Game Icons et Interface Sounds. Ces quatre packs sont sous CC0. <a href="./assets/kenney-manifest.json">Inventaire des fichiers et sources</a>. Le modèle, les animations et la tenue des veilleurs viennent du pack Animated Characters 1 de Kenney (<a href="./licenses/Kenney-characters.txt">licence CC0</a>). Le renard est signé PixelMannen, tomkranis, AsoboStudio et scurest (<a href="./licenses/Fox.md">licences et adaptations</a>). La musique Port Town Loop est de beardalaxy (CC0). Les textures et bruitages de Minetest Game sont crédités dans les <a href="./licenses/Minetest-credits.md" target="_blank" rel="noopener">crédits des artistes</a>. <a href="./assets/baie-manifest.json">Les 29 textures de la baie et leurs auteurs</a> complètent le décor et les outils. Les conditions figurent dans les <a href="./licenses/Minetest-media.txt" target="_blank" rel="noopener">licences des médias</a>. Le moteur graphique utilise <b>Three.js r160</b>, sous licence MIT.</p><p>La vallée ajoute une maison, une serre et un dépôt fonctionnels, des échanges et 84 variantes de missions. Les voix françaises SIWIS et anglaises LJ Speech sont produites avec Piper ; <a href="./licenses/Voices.md">attributions des voix</a>. La lecture et la spatialisation utilisent <a href="./licenses/howler.txt">Howler.js (MIT)</a>, le manche tactile <a href="./licenses/nipplejs.txt">nipplejs (MIT)</a>. OR-Tools et NetworkX vérifient les données avant publication, sans service distant pendant le jeu.</p><p>La construction et l’exploration libres s’inspirent des principes présentés sur le <a href="https://www.minecraft.net/en-us/about-minecraft" target="_blank" rel="noopener">site officiel de Minecraft</a>. Le rendu s’appuie sur la <a href="https://threejs.org/docs/" target="_blank" rel="noopener">documentation de Three.js</a>.</p><p>Les règles de fabrication et le temps de croissance des plantes sont simplifiés pour le jeu. Ils ne représentent pas des procédés réels à reproduire.</p><p class="muted">Version 3.1.0 — Solo, terres générées autour du village et deux chapitres de 80 × 80 blocs. Pas de compte, pas de publicité, pas d’achat intégré. Le jeu n’envoie pas la progression à un serveur. La vallée et la baie incluent des narrations locales. Les autres lectures dépendent du navigateur et du système.</p>`,
+    `<p>Astéria est une aventure indépendante de construction et de découverte, inspirée du genre des jeux de blocs. Elle n’est ni un produit Minecraft, ni un jeu officiel de Mojang ou Microsoft.</p><p>Les vingt nouveaux modèles de créatures et d’animaux, le dragon Auralis, le moulin et le village sont des créations pour Astéria. Les décors du hameau, outils, cultures et végétaux viennent des packs Nature Kit et Survival Kit de Kenney ; les boutons et sons utilisent Game Icons et Interface Sounds. Ces quatre packs sont sous CC0. <a href="./assets/kenney-manifest.json">Inventaire des fichiers et sources</a>. Le modèle, les animations et la tenue des veilleurs viennent du pack Animated Characters 1 de Kenney (<a href="./licenses/Kenney-characters.txt">licence CC0</a>). Le renard est signé PixelMannen, tomkranis, AsoboStudio et scurest (<a href="./licenses/Fox.md">licences et adaptations</a>). La musique Port Town Loop est de beardalaxy (CC0). Les textures et bruitages de Minetest Game sont crédités dans les <a href="./licenses/Minetest-credits.md" target="_blank" rel="noopener">crédits des artistes</a>. <a href="./assets/baie-manifest.json">Les 29 textures de la baie et leurs auteurs</a> complètent le décor et les outils. Les conditions figurent dans les <a href="./licenses/Minetest-media.txt" target="_blank" rel="noopener">licences des médias</a>. Le moteur graphique utilise <b>Three.js r160</b>, sous licence MIT.</p><p>La vallée ajoute une maison, une serre et un dépôt fonctionnels, des échanges et 84 variantes de missions. Les voix françaises SIWIS et anglaises LJ Speech sont produites avec Piper ; <a href="./licenses/Voices.md">attributions des voix</a>. La lecture et la spatialisation utilisent <a href="./licenses/howler.txt">Howler.js (MIT)</a>, le manche tactile <a href="./licenses/nipplejs.txt">nipplejs (MIT)</a>. OR-Tools et NetworkX vérifient les données avant publication, sans service distant pendant le jeu.</p><p>La construction et l’exploration libres s’inspirent des principes présentés sur le <a href="https://www.minecraft.net/en-us/about-minecraft" target="_blank" rel="noopener">site officiel de Minecraft</a>. Le rendu s’appuie sur la <a href="https://threejs.org/docs/" target="_blank" rel="noopener">documentation de Three.js</a>.</p><p>Les règles de fabrication et le temps de croissance des plantes sont simplifiés pour le jeu. Ils ne représentent pas des procédés réels à reproduire.</p><p class="muted">Version 4.0.0 — Solo, terres générées autour du village et deux chapitres de 80 × 80 blocs. Pas de compte, pas de publicité, pas d’achat intégré. Le jeu n’envoie pas la progression à un serveur. La vallée et la baie incluent des narrations locales. Les autres lectures dépendent du navigateur et du système.</p>`,
   );
 }

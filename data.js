@@ -1,5 +1,9 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
+// Les compteurs du jeu utilisent des entiers naturels. Zéro et un ont le même accord.
+function countFr(n, singular, plural = singular + 's') {
+  return n + ' ' + (n > 1 ? plural : singular);
+}
 let profile = { slot: 0, mode: 'adventure' };
 try {
   const v = JSON.parse(localStorage.getItem('asteria-profile'));
@@ -16,9 +20,32 @@ const SAVE_KEY =
     : 'asteria-world-' + profile.slot + '-' + profile.mode;
 let replacingSave = false;
 
+// Stable identifiers are independent of accents in labels and of the active scene.
+const legendSpecies = ['golem','skeleton','zombie','spider','witch','brigand','slime','watcher','wisp','ray','seahorse','turtle','mole','phoenix','dragon'];
+const legendAnimals = ['horse','wolf','cow','rabbit','fish','bird'];
+const legendPeople = ['lila','borin','nora','soren','selene','atlas','zoe','elio','tess','noe','mina','eloi','aina','ilda','mila','sami','june','ada','tao','yara','malo','ines','oscar','dune','baya'];
+function freshLegends(){
+  return {seen:[],friends:[],quests:[],lessons:{},treasures:[],wolf:false,horse:false,
+    supplies:4,coins:8,lastHarvest:0,defenses:0,lit:[],walls:[],chapters:[],shopDay:-1};
+}
+function validLegends(v){
+  const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e8;
+  const set=(items,ids)=>Array.isArray(items)&&items.length<=ids.length&&new Set(items).size===items.length&&items.every(k=>ids.includes(k));
+  return !!v && set(v.seen, [...legendSpecies,...legendAnimals]) && set(v.friends,legendPeople) &&
+    set(v.quests,legendPeople) && set(v.treasures,['forge','portail','aiguille']) &&
+    set(v.chapters,['alliance','festival']) && set(v.lit,[0,1,2,3,4,5]) && set(v.walls,[0,1,2,3,4,5]) &&
+    v.walls.length*2+v.lit.length<=4 && !v.walls.some(i=>v.lit.includes(i)) &&
+    typeof v.wolf==='boolean' && typeof v.horse==='boolean' &&
+    [v.supplies,v.coins,v.lastHarvest,v.defenses].every(count) && (v.shopDay===-1||count(v.shopDay)) &&
+    !!v.lessons && typeof v.lessons==='object' && !Array.isArray(v.lessons) &&
+    Object.entries(v.lessons).every(([k,t])=>legendSpecies.includes(k)&&t&&
+      [t.round,t.solo,t.help].every(count)&&Number.isInteger(t.level)&&t.level>=1&&t.level<=5&&
+      (t.mistakes===undefined||[0,1,2].includes(t.mistakes))&&(t.helped===undefined||typeof t.helped==='boolean'));
+}
 function freshState() {
   return {
     version: 2,
+    legends: freshLegends(),
     living: freshLivingState(),
     wilds: freshWilds(),
     restoration:{site:null,started:false,stage:0,pieces:[Array(6).fill(0),Array(4).fill(0),Array(3).fill(0)],tries:[0,0,0],hints:[0,0,0],reward:false},
@@ -84,6 +111,7 @@ function validSave(s) {
     return !!(
       s &&
       s.version === 2 &&
+      (s.legends===undefined || validLegends(s.legends)) &&
       (s.wilds===undefined || validWilds(s.wilds)) &&
       (s.living===undefined||validLiving(s.living)) &&
       !(s.living?.active && s.ember?.active) &&
@@ -114,7 +142,7 @@ function validSave(s) {
         (obj(s.practice) &&
           Object.entries(s.practice).every(
             ([id, p]) =>
-              (/^wild:(power|forge|pattern|grow|load)$/.test(id) || /^living:(building|cargo|forest|fossils|volcano|grammar|night)$/.test(id) || ['mill-flow', 'cargo','batch','ember:bridge','ember:forge','ember:route','ember:grammar','ember:science','ember:problem'].includes(id) || /^build:[0-5]$/.test(id) || /^rest:[0-2]$/.test(id) ||
+              (id.startsWith('legend:') && legendSpecies.includes(id.slice(7)) || /^wild:(power|forge|pattern|grow|load)$/.test(id) || /^living:(building|cargo|forest|fossils|volcano|grammar|night)$/.test(id) || ['mill-flow', 'cargo','batch','ember:bridge','ember:forge','ember:route','ember:colors','ember:grammar','ember:science','ember:problem'].includes(id) || /^build:[0-5]$/.test(id) || /^rest:[0-2]$/.test(id) ||
                 VOYAGES.some(v => v.steps.some(step => id === 'v:' + v.id + ':' + step.subject)) ||
                 /^k:\d+$/.test(id) ||
                 (id.startsWith('p:') &&
@@ -197,11 +225,19 @@ try {
   if (raw) {
     let s = JSON.parse(raw);
     if (validSave(s)) {
+      // Previous releases return to their exact world, objective and inventory.
+      // Keep one pre-upgrade export per slot, never replace a good backup.
+      if (!s.legends) {
+        try {
+          const key=SAVE_KEY+'-pre4';
+          if (!localStorage.getItem(key)) localStorage.setItem(key,raw);
+        } catch { loadNotice='Pense à exporter ta partie depuis le menu.'; }
+      }
       hasSavedWorld = true;
       S = {
         ...freshState(),
         ...s,
-        settings: { ...freshState().settings, ...s.settings },
+        settings: { ...freshState().settings, ...s.settings, peaceful:true },
       };
     } else loadNotice = 'Une sauvegarde invalide a été ignorée.';
   }

@@ -1,0 +1,114 @@
+.watch-plan{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:16px}
+.watch-plan p{line-height:1.4;margin:8px 0 11px}
+.watch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;padding:11px 8px;background:#1a4951;color:#ffdf91;border-radius:8px}
+.watch-grid b{font-size:14px}
+.watch-grid button{background:#386262;border:1px dashed #cfe2b5;border-radius:6px;min-height:50px;padding:4px;color:#fffee5;font-size:14px;font-weight:700}
+.watch-grid [data-kind="1"]{background:#ffcf74;color:#492912;border-style:solid}
+.watch-grid [data-kind="2"]{background:#83dfcf;color:#173b3b;border-style:solid}
+.watch-budget{color:#254942;background:#dae5bd;margin:5px 0;padding:10px;font-weight:bold;border-radius:6px}
+#endWatch:not([hidden]){display:block;color:white;background:#143b46ed;border:1px solid #ffdc80;border-radius:7px;pointer-events:auto;font-weight:700;padding:10px 12px;margin:0 auto 6px}
+#endWatch:not([hidden]){position:absolute;z-index:5;right:12px;top:calc(79px + env(safe-area-inset-top));max-width:107px;min-height:45px}
+body.on-watch #minimap,body.on-watch #worldName,body.on-watch #targetLabel,body.on-watch #waypoint{display:none!important}
+@media(max-width:670px){.watch-plan{display:block}.watch-plan p{font-size:15px}.watch-grid button{min-height:44px}}
+/* Asteria • The atlas, shared between worlds and profiles */
+#title .title-actions #titleWild,#title .title-actions #playButton,#title .title-actions #titleBook,#title .title-actions #titleDefense{
+  order:0;grid-column:auto;font-size:15px;min-height:48px;background:#102e40eb;border:1px solid #addbd555;
+  color:#fff9dd;box-shadow:inset 0 2px #c9edea19,0 3px #0e2531;margin:0
+}
+#title .title-actions :is(.origin-choice,#playButton.origin-choice){
+  background:#ffcf74;color:#173c41;border-color:#ffe8b1;min-height:62px;font-weight:800;
+  box-shadow:inset 0 3px #fff3b682,0 4px #a16539;order:-3;margin-bottom:3px
+}
+#title .title-actions #playButton.origin-choice{order:-4}
+#title .title-actions #playButton:not(.origin-choice){
+  grid-column:1/-1;background:#addcc9;color:#102e40;order:-2;font-weight:800
+}
+#title .title-actions #titleBook,#title .title-actions #titleDefense {order:-1}
+#title .title-actions #titleBook {background:#206462}
+#title .title-actions #titleDefense {background:#773f38}
+#title .title-actions button[hidden],#dismount[hidden]{display:none}
+#title .title-actions button:hover{filter:brightness(1.13)}
+#title .title-actions button:active{transform:translateY(2px)}
+#title .title-content {width:min(530px,48%)}
+#title .title-actions button{font-weight:680;min-height:48px}
+#title .title-shade {background:linear-gradient(90deg,#0e2736ef 0,#17384699 40%,#132e4300 79%),linear-gradient(0deg,#071d2cbd,transparent 28%)}
+#title .title-copy {color:#ffd184;font-weight:750}
+#title h1 span{display:none}
+#title .title-actions #titleEmber::before{content:'✦ ';color:#ffd380}
+@media (max-aspect-ratio:11/10) {
+  #title {align-items:center;text-align:center;padding:clamp(12px,3vh,33px) 5vw 14px;gap:14px;justify-content:space-between}
+  #title .title-content {width:min(520px,100%);display:flex;flex-direction:column;flex:1}
+  #title .edition{margin:0 0 7px;font-size:10px}
+  #title h1{font-size:clamp(42px,min(14vw,8.5vh),80px)}
+  #title .title-shade {background:linear-gradient(180deg,#0c2836ca,transparent 23%,transparent 34%,#102e3bd4 67%,#102e3bf0)}
+  #title .title-copy {font-size:clamp(16px,2.4vh,24px);text-shadow:0 2px 3px #001c29;margin:11px 0 10px}
+  #title .title-actions {margin-top:auto;gap:8px}
+  #title .title-actions button,#title .title-actions :is(#titleWild,#titleBook,#titleDefense,#playButton){
+    min-height:clamp(39px,6.6vh,58px);font-size:clamp(13px,3.55vw,16px);padding:6px 3px
+  }
+  #title .title-actions :is(.origin-choice,#playButton.origin-choice){min-height:clamp(46px,7.7vh,65px)}
+  #title .title-bottom{justify-content:center;flex-wrap:wrap}
+  #title .title-bottom>span{display:none}
+  #title .title-bottom button{font-size:12px;padding:8px}
+}
+@media(max-height:540px) and (min-aspect-ratio:11/10){
+  #title .title-content{width:100%;display:grid;grid-template-columns:minmax(155px,.82fr) minmax(310px,1.3fr);column-gap:4vw;align-content:center}
+  #title .title-actions {grid-area:1/2/5/3;align-self:center;gap:6px}
+  #title .title-actions button,#title .title-actions :is(#titleWild,#titleBook,#titleDefense,#playButton,#playButton.origin-choice,.origin-choice){min-height:35px;font-size:12px;padding:5px}
+  #title{gap:6px;padding:10px 4vw}
+  #title .title-bottom{justify-content:flex-end;flex-wrap:nowrap}
+  #title .title-bottom>span{display:none}
+  #title h1{font-size:clamp(31px,6.8vw,52px)}
+  #title .title-copy{font-size:16px;margin-top:12px}
+}
+#minimap {cursor:pointer;pointer-events:auto;touch-action:none}
+#dismount,#friendLink {font-weight:700;font-size:15px;border-radius:6px;padding:10px 14px;margin:0 auto 8px;display:block}
+#dismount{background:#ffda8b;color:#183636;pointer-events:auto}
+#friendLink{background:#23595b;color:#fff4d5}
+body.in-saddle #interactPrompt{display:none!important}
+#modalBody:has(.l-atlas) {width:min(1024px,100%)}
+#modalBody:has(.l-atlas) .modal-content {padding:16px 21px 24px}
+#modalBody:has(.l-atlas) .modal-head{padding:15px 21px 9px}
+.l-tabs,.legend-quick,.l-travel{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.l-tabs button,.legend-quick button,.l-travel button{
+  background:#d9e4d7;color:#1b4946;flex:1 auto;font-size:14px;line-height:1.24;font-weight:750;padding:11px 9px;border-radius:6px;min-height:43px
+}
+.l-tabs [aria-pressed=true],.legend-quick button:first-child{color:#fff7dd;background:#19515a}
+.legend-quick button:last-child{background:#f9d9a1;color:#693f2d}
+.l-plot{background:#275864;border-radius:10px;overflow:hidden}
+.l-plot canvas{display:block;width:100%;cursor:pointer;touch-action:pan-y}
+.l-travel{margin-top:7px;display:grid;grid-template-columns:repeat(4,1fr)}
+.l-travel button{font-size:14px;padding:7px 4px}
+.l-body{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.l-banner{padding:17px 19px;border-radius:9px;background:#213e48;color:#ffe1a3;margin:0 0 14px;line-height:1.42}
+.l-banner p,.l-banner h3{margin:6px 0 0;color:#fffbef;line-height:1.47}
+.l-results h3{margin:0 0 4px;font-size:19px}
+.l-results p{margin:0 0 10px;line-height:1.32}
+.l-list {display:grid;gap:7px;margin:0 0 12px}
+.l-list button{display:flex;align-items:center;gap:9px;text-align:left;background:#e1e9d8;color:#173938;padding:11px;border:1px solid #c1ceb8;border-radius:8px;min-height:55px}
+.l-list button small{color:#5d6e5f;font-variant-numeric:tabular-nums}
+.l-list button span{display:grid;gap:2px;font-size:16px}
+.l-list button em{font-size:13px;font-style:normal;color:#405c57}
+.l-list button i{margin-left:auto;font-style:normal;font-weight:800;color:#99601b;font-size:20px}
+.l-list button:hover,.l-travel button:hover{background:#fae3b1}
+.l-list button:disabled{opacity:.62}
+.l-list img{width:50px;height:50px;object-fit:contain;background:#bbd8c8;border-radius:8px}
+.l-shade{filter:brightness(.36) sepia(.24) hue-rotate(135deg)}
+.l-profile{display:flex;gap:19px;align-items:center}
+.l-profile img{width:clamp(120px,29vw,213px);aspect-ratio:1;object-fit:contain;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#687882,#224054);margin:0 0 15px}
+@media(min-width:730px){.l-results .l-list{max-height:min(480px,52vh);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}}
+@media(max-width:729px){
+  .l-body{display:block}.l-wide{display:none}
+  .l-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .l-tabs button,.l-travel button,.legend-quick button{padding:7px 3px;font-size:13px;min-height:40px}
+  #modalBody:has(.l-atlas) .modal-content{padding:10px 12px}
+  #modalBody:has(.l-atlas) .modal-head{padding:12px}
+  #modalBody:has(.l-atlas) h2{font-size:21px}
+  .l-profile {display:block}
+  .l-profile img{float:right;width:38%;margin:0 0 10px 10px}
+  .l-profile+.row{clear:both}
+  .l-list button{padding:7px}
+  .l-list button span{font-size:15px}
+  .l-plot{max-width:400px;margin:auto}
+  .l-results p{font-size:13px}
+}

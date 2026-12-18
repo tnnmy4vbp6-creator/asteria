@@ -1,0 +1,633 @@
+/* Scoped to the current mission, including the shared modal frame. */
+#modalBody:has(#legendLesson) {
+  width: min(724px, 100%);
+  background: #f7f1df;
+}
+#modalBody:has(#legendLesson) .modal-head {
+  padding: 16px 22px 13px;
+  align-items: center;
+}
+.ls-portrait {
+  width: 58px;
+  height: 58px;
+  image-rendering: pixelated;
+}
+.ls-portrait + div {
+  flex: 1;
+}
+#modalBody:has(#legendLesson) .eyebrow {
+  color: #556e54;
+}
+#modalBody:has(#legendLesson) .close {
+  min-width: 44px;
+  min-height: 44px;
+}
+#modalBody:has(#legendLesson) .modal-content {
+  padding: 14px 22px 18px;
+}
+
+#legendLesson {
+  --tile: clamp(44px, 6.6vh, 55px);
+  --sun: #ffd482;
+  --foam: #a6e4cc;
+  --ocean: #143841;
+  --gap: 5px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+#legendLesson button {
+  touch-action: manipulation;
+  font-weight: 650;
+}
+#legendLesson button:not(.ls-piece) {
+  padding: 9px 14px;
+  min-height: 44px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+#legendLesson button:focus-visible {
+  outline: 3px solid #e79729;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.ls-instructions,
+.ls-actions,
+.ls-speech {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ls-instructions {
+  justify-content: space-between;
+  margin-bottom: 13px;
+  gap: 14px;
+}
+.ls-orders {
+  display: block;
+  font-size: 1.04em;
+  color: #285f51;
+  margin-top: 5px;
+}
+.ls-speech {
+  flex: none;
+}
+.ls-actions {
+  flex-wrap: wrap;
+  margin-top: 11px;
+}
+#lessonCheck,
+#lessonNext {
+  margin-left: auto;
+}
+#lessonFeedback:not(:empty) {
+  background: #fae3b4;
+  border-left: 4px solid #b67537;
+  padding: 9px 13px;
+  margin-top: 12px;
+}
+.ls-solved #lessonFeedback:not(:empty) {
+  background: #d8ead8;
+  border-color: #4c8561;
+}
+#lessonPuzzle {
+  background: radial-gradient(ellipse at 50% 10%, #2f6263, transparent 80%), var(--ocean);
+  color: #fff5de;
+  border-radius: 10px;
+  box-shadow: inset 0 2px 6px #0e2d3e80;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px 10px;
+  min-height: 190px;
+  text-align: center;
+}
+#legendLesson[data-creature='witch'] #lessonPuzzle,
+#legendLesson[data-creature='spider'] #lessonPuzzle {
+  background: radial-gradient(ellipse at top, #504f72, #1d3043);
+}
+#legendLesson[data-creature='turtle'] #lessonPuzzle,
+#legendLesson[data-creature='ray'] #lessonPuzzle,
+#legendLesson[data-creature='seahorse'] #lessonPuzzle {
+  background: radial-gradient(ellipse at top, #236b7b, #0d2f47);
+}
+#legendLesson[data-creature='phoenix'] #lessonPuzzle,
+#legendLesson[data-creature='mole'] #lessonPuzzle {
+  background: radial-gradient(ellipse at top, #67463f, #2f2732);
+}
+#legendLesson[data-creature='dragon'] #lessonPuzzle {
+  background: radial-gradient(ellipse at top, #276888, #133853);
+}
+.ls-line {
+  color: #fff0c2;
+  font-size: 16px;
+  font-weight: 600;
+}
+.ls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ls-piece {
+  background: #376066;
+  color: #fff8df;
+  border: 1px solid #98bdb6;
+  box-shadow:
+    inset 0 2px #c5f8ee20,
+    0 2px 0 #091f2766;
+  border-radius: 6px;
+  min-width: 44px;
+  min-height: 46px;
+  padding: 7px 12px;
+  position: relative;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.ls-piece[aria-pressed='true'] {
+  border-color: #ffdf9a;
+  background: #866137;
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+.ls-piece[aria-pressed='true']:disabled,
+.ls-solved #lessonPuzzle button:disabled {
+  opacity: 1;
+}
+.ls-piece svg {
+  height: 32px;
+  width: 32px;
+  vertical-align: middle;
+}
+.ls-piece small {
+  display: block;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.ls-tray {
+  min-height: 55px;
+  margin: 0 auto;
+  padding: 10px 15px;
+  width: min(100%, 480px);
+  background: #0a233578;
+  border: 1px dashed #96b39f;
+  border-radius: 7px;
+  color: var(--sun);
+  font-size: 20px;
+}
+
+.ls-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tile));
+  gap: var(--gap);
+  width: max-content;
+  margin: 0 auto;
+}
+.ls-board > *:not(svg) {
+  display: grid;
+  place-items: center;
+  height: var(--tile);
+  min-height: unset;
+  min-width: 0;
+  padding: 0;
+  line-height: 1;
+  font-size: 22px;
+}
+.ls-board span {
+  background: #142c388c;
+  border-radius: 5px;
+  box-shadow: inset 0 2px #091e263d;
+}
+.ls-board svg {
+  width: 82%;
+  height: 82%;
+}
+.ls-board small {
+  position: absolute;
+  font-size: 11px;
+  top: 3px;
+  left: 3px;
+  margin: 0;
+  color: #f8eed8;
+  text-shadow: 0 1px 3px #001318;
+}
+.ls-mirror,
+.ls-weave {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.ls-mirror .ls-board,
+.ls-weave .ls-board,
+.ls-row > .ls-board {
+  margin: 0;
+}
+.ls-axis {
+  width: 3px;
+  align-self: stretch;
+  box-shadow: 0 0 9px #ffcf6f;
+  background: var(--sun);
+}
+.ls-arrows i {
+  color: var(--sun);
+  font:
+    normal 30px 'Segoe UI Symbol',
+    sans-serif;
+}
+.ls-arrows .ls-beam {
+  color: #ffda8f;
+}
+.ls-arrows .ls-beam:disabled {
+  opacity: 0.9;
+  background: #413448;
+}
+.ls-board .ls-hedge {
+  background: repeating-linear-gradient(45deg, #24484a, #24484a 5px, #203f40 5px, #203f40 11px);
+}
+.ls-board .ls-lit {
+  background: #d9b469;
+  border-color: #ffe7ab;
+  color: #45351e;
+  box-shadow:
+    0 0 12px #fbdb7355,
+    inset 0 2px #fee6a9;
+}
+.ls-board .ls-lit:disabled {
+  opacity: 1;
+}
+.ls-board .ls-lit small {
+  color: #413327;
+  text-shadow: none;
+}
+
+.ls-web {
+  position: relative;
+  gap: 0;
+}
+.ls-web > svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.ls-web .ls-piece {
+  font-size: 14px;
+  border: 1px solid #ffffff20;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #15547522;
+}
+.ls-web .ls-piece[aria-pressed='true'] {
+  background: #966830;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px #ffdc8c;
+}
+.ls-model {
+  --tile: 35px;
+}
+.ls-model span {
+  color: #91a5a9;
+  background: transparent;
+  box-shadow: none;
+  z-index: 1;
+}
+.ls-model span.marked {
+  color: var(--sun);
+}
+
+.ls-pot {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 87px;
+  position: relative;
+  overflow: hidden;
+  background: #193648a8;
+  border-radius: 6px 6px 32px 32px;
+  border: 3px solid #cde2d3;
+  box-shadow: inset 0 -12px #1e324755;
+}
+.ls-pot i {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  background: linear-gradient(#65d1c5, #5995bd);
+  transition: height 0.25s;
+}
+.ls-pot strong {
+  z-index: 1;
+  font-size: 29px;
+  text-shadow: 0 1px 3px #001319;
+}
+.ls-vial {
+  font-size: 21px;
+  border-color: #b9cbbf;
+  background: #464064;
+}
+.ls-receipt {
+  background: #f6eece;
+  color: #453529;
+  padding: 8px 14px;
+  text-align: left;
+  transform: rotate(-2deg);
+}
+.ls-receipt b {
+  float: right;
+  margin-left: 12px;
+}
+.ls-cash {
+  display: grid;
+  place-items: center;
+  background: #f4d379;
+  color: #503d29;
+  border-radius: 50%;
+  border: 3px double #956f2d;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+}
+.ls-cash.note {
+  border-radius: 4px;
+  background: #b9dfb6;
+  border-color: #386452;
+  color: #213c31;
+  width: 66px;
+}
+.ls-tray .ls-cash {
+  height: 34px;
+  min-width: 34px;
+  width: auto;
+  font-size: 13px;
+  padding: 3px;
+}
+
+.ls-gem,
+.ls-empty {
+  display: grid;
+  place-items: center;
+  color: var(--sun);
+  font:
+    normal 30px/1 'Segoe UI Symbol',
+    sans-serif;
+  min-width: 27px;
+}
+.ls-gem.gem1 {
+  color: #79e7d6;
+}
+.ls-gem.gem2 {
+  color: #fe9f98;
+}
+.ls-gem.gem3 {
+  color: #dcc4fc;
+}
+.ls-strand {
+  gap: 6px;
+}
+.ls-empty {
+  color: #abc4c2;
+  font-size: 23px;
+}
+
+.ls-map {
+  gap: 3px;
+}
+.ls-map span {
+  color: #93e5d6;
+}
+.ls-map .ls-here {
+  background: var(--sun);
+  color: #213c35;
+}
+.ls-map .ls-visited {
+  background: #458581;
+}
+.ls-map button {
+  background: #417478;
+}
+.ls-pad {
+  --tile: 51px;
+}
+.ls-pad .ls-piece {
+  font-size: 28px;
+  width: var(--tile);
+}
+.ls-pool {
+  border-radius: 9px;
+  background: #208897;
+  padding: 10px;
+}
+.ls-pool.dark {
+  background: #061e30;
+}
+.ls-fish {
+  display: grid;
+  color: #aec2da;
+  min-width: 61px;
+  background: transparent;
+  padding: 6px;
+}
+.ls-fish svg {
+  width: 43px;
+  height: 38px;
+}
+.ls-fish b {
+  color: #bcd8dc;
+}
+.ls-fish.shines svg {
+  color: #78fcff;
+  filter: drop-shadow(0 0 4px #7fefe9);
+}
+.ls-fish.shines b {
+  color: #ffe49e;
+}
+.ls-bay {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.ls-flotsam {
+  font-size: 15px;
+  padding: 7px 4px;
+}
+.ls-flotsam span {
+  display: block;
+  font-size: 23px;
+  margin-bottom: 3px;
+}
+
+.ls-dig {
+  min-width: 130px;
+}
+.ls-dig small {
+  display: block;
+  padding: 3px;
+  color: #ffe6bb;
+}
+.ls-dig div {
+  background: hsl(28 36% calc(43% - 5% * var(--layer)));
+  padding: 4px 14px;
+  line-height: 1.25;
+  text-align: left;
+  text-shadow: 0 1px #543124;
+}
+.ls-artifacts {
+  max-width: 260px;
+}
+.ls-heat {
+  display: grid;
+  place-items: center;
+  min-width: 37px;
+  height: 47px;
+  font-weight: 700;
+  color: #ffeac4;
+  border-radius: 26px 26px 6px 6px;
+  background: #272232;
+}
+.ls-heat.warm {
+  background: linear-gradient(#ffdc7f, #ef845d);
+  color: #462f22;
+}
+.ls-hot {
+  background: #a74931;
+}
+.ls-cold {
+  background: #32588a;
+}
+.ls-alert {
+  color: #ffad98;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px), (max-height: 620px) {
+  #modalBody:has(#legendLesson) .modal-head {
+    padding: 9px 13px;
+  }
+  .ls-portrait {
+    width: 45px;
+    height: 45px;
+  }
+  #modalBody:has(#legendLesson) .modal-head h2 {
+    font-size: 23px;
+  }
+  #modalBody:has(#legendLesson) .modal-content {
+    padding: 10px 13px 13px;
+  }
+  #legendLesson {
+    --tile: 44px;
+    --gap: 3px;
+    font-size: 16px;
+  }
+  #legendLesson button:not(.ls-piece) {
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+  .ls-instructions,
+  .ls-actions {
+    gap: 6px;
+  }
+  .ls-instructions {
+    margin-bottom: 9px;
+  }
+  .ls-speech {
+    flex-direction: column;
+    gap: 5px;
+  }
+  #lessonPuzzle {
+    gap: 9px;
+    padding: 10px 6px;
+  }
+  .ls-line {
+    font-size: 14px;
+  }
+  .ls-model {
+    --tile: 26px;
+  }
+  .ls-tray {
+    padding: 8px;
+    min-height: 48px;
+  }
+  .ls-bay {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .ls-flotsam {
+    font-size: 14px;
+  }
+  .ls-artifacts {
+    max-width: 45%;
+  }
+  .ls-heat {
+    min-width: 32px;
+    height: 36px;
+  }
+  .ls-piece {
+    padding: 6px 9px;
+  }
+  .ls-cash {
+    width: 50px;
+    height: 50px;
+    padding: 0;
+  }
+  .ls-cash.note {
+    width: 56px;
+  }
+}
+@media (max-width: 420px) {
+  #modalBody:has(#legendLesson) .modal-head {
+    gap: 6px;
+  }
+  #modalBody:has(#legendLesson) .eyebrow {
+    letter-spacing: 1px;
+  }
+  #legendLesson .ls-mirror {
+    --tile: min(44px, calc((100vw - 86px) / 6));
+    gap: 5px;
+  }
+  .ls-model {
+    --tile: clamp(17px, calc((100vw - 248px) / 4), 26px);
+  }
+  .ls-model span:not(svg) {
+    font-size: 15px;
+  }
+  .ls-pad {
+    --tile: 44px;
+  }
+  .ls-pad:has(button) {
+    display: flex;
+    gap: 6px;
+  }
+  .ls-pad i {
+    display: none;
+  }
+  .ls-gem {
+    font-size: 25px;
+    min-width: 20px;
+  }
+  .ls-strand {
+    gap: 3px;
+  }
+  .ls-artifacts {
+    gap: 4px;
+  }
+  .ls-dig {
+    min-width: 104px;
+  }
+  .ls-artifacts button {
+    font-size: 15px;
+  }
+  .ls-bay .ls-piece {
+    padding: 5px 2px;
+  }
+  .ls-fish {
+    min-width: 52px;
+    padding: 5px;
+  }
+  .ls-fish svg {
+    width: 35px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #legendLesson * {
+    transition: none;
+  }
+}

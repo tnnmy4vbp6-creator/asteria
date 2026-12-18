@@ -441,5 +441,37 @@
     "license": "CC0-1.0",
     "bytes": 31728,
     "sha256": "c8fc10fdf493cc21751bd5846ea5639268ecc064a82f3a050ee915fdbe2c45e3"
+  },
+  {
+    "file": "assets/models/kenney/workbench-grind.glb",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/survival-kit",
+    "license": "CC0-1.0",
+    "bytes": 24704,
+    "sha256": "93aa1468ee12b16bd2a554e65eab2beebe7e14cf52ed5a35a9530c6123292773"
+  },
+  {
+    "file": "assets/models/kenney/bottle.glb",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/survival-kit",
+    "license": "CC0-1.0",
+    "bytes": 10468,
+    "sha256": "23f847b8812838830df686fb8b472fa225693a3b85c526f2796f7b0790831a9a"
+  },
+  {
+    "file": "assets/models/kenney/bottle-large.glb",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/survival-kit",
+    "license": "CC0-1.0",
+    "bytes": 10484,
+    "sha256": "be7c0c52633c76bb7d00fd23878726d40651e5b38a87f2d4c4a03b0b2ead749a"
+  },
+  {
+    "file": "assets/models/kenney/bedroll-packed.glb",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/survival-kit",
+    "license": "CC0-1.0",
+    "bytes": 13680,
+    "sha256": "980c222917e8564c68aa184af025d701612c7395e8ad8ef55b5b00785637a98f"
   }
 ]
