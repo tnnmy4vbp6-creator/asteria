@@ -15,9 +15,13 @@ try {
     'test-shapes.cjs',
     'test-living-core.cjs',
     'test-wilds.cjs',
+    'test-menagerie.cjs',
+    'test-lessons.cjs',
     'build.cjs',
   ])
     execFileSync(process.execPath, [file], { cwd: root, stdio: 'inherit' });
+  if(!require('./quality.cjs').passed())
+    throw Error('Exécute npm run test:release sur cette distribution avant de publier.');
   const remote = git(['remote', 'get-url', 'origin']);
   git(['clone', '--depth', '1', '--branch', 'gh-pages', remote, dir]);
   git(['rm', '-qr', '--ignore-unmatch', '--', '.'], dir);

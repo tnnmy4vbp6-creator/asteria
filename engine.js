@@ -1452,6 +1452,7 @@ function initEngine() {
   if(typeof enrichBuildersWorld==='function')enrichBuildersWorld();
   buildRestoration();
   initExploration();
+  legendBuildings();
   streamTerrain(true,{x:35,z:46});
   for (const key of world.dirty) {
     if(!streamTerrain.wanted.has(key))continue;
@@ -1463,8 +1464,10 @@ function initEngine() {
   buildMill();
   buildVoyageBoat();
   buildField();
+  initResidents();
   anchorVillageProps();
   batchVillage();
+  initBeasts();
   dressVillageScenery();
   ForestFauna.dressFoxes(animals.filter((a) => a.type === 'fox')).catch(
     console.error,
@@ -1658,7 +1661,7 @@ function updateTarget() {
   let name = null,
     nameScore = -Infinity;
   for (let o of interactive) {
-    if(o.transient&&!o.group.visible)continue;
+    if(o.transient&&!o.group.visible || o.citizen&&!o.group.visible || o.kind==="service"&&!o.group.visible || typeof mountedHorse!=="undefined"&&o===mountedHorse)continue;
     if ((o.kind === 'field' || o.kind==='restoration' || o.type === 'watcher'||o.type==='wisp') && !o.group.visible) continue;
     if (o.kind === 'treasure' && S.opened.includes(o.id)) continue;
     let d = Math.hypot(o.pos.x - player.pos.x, o.pos.z - player.pos.z);
@@ -1677,9 +1680,11 @@ function updateTarget() {
     look.y += visibleHeight;
     look.sub(camera.position);
     const dot = look.clone().normalize().dot(view);
-    if (dot < 0 || !clearSight(camera.position, look)) continue;
+    const millTask=o.kind==='mill'&&((o.id==='wheel'&&S.mill.stage===1)||(o.id==='gate'&&S.mill.stage===2));
+    if ((dot < 0 && !(millTask&&d<1.3)) || !clearSight(camera.position, look)) continue;
     if (o.kind === 'ember' && dot < 0.92) continue;
-    const rank = dot * 3 - d * 0.07;
+    const guided=typeof guideLegend!=='undefined'&&guideLegend&&(o.citizen===guideLegend||o.kind==='beast'&&o.id===guideLegend);
+    const rank = dot * 3 - d * 0.07 + (guided&&dot>.92&&d<3.3?8:millTask&&d<1.3?7:0);
     if (o.name && rank > nameScore && dot > 0.65) {
       name = o;
       nameScore = rank;
@@ -1695,7 +1700,7 @@ function updateTarget() {
   if(specific){text=specific;best=nearObject=null;}
   else if (best) {
     text =
-      best.kind === 'ranger' ? best.label : best.kind === 'living' || best.kind === 'field' || best.kind === 'mill' || best.kind === 'temple' || best.kind === 'ember' || best.kind === 'builder' || best.kind === 'builderPlot' || best.kind === 'restoration'
+      ['ranger','beast','resident','service','siege'].includes(best.kind) ? best.label : best.kind === 'living' || best.kind === 'field' || best.kind === 'mill' || best.kind === 'temple' || best.kind === 'ember' || best.kind === 'builder' || best.kind === 'builderPlot' || best.kind === 'restoration'
         ? best.label
         : best.kind === 'npc'
           ? `Parler à ${best.npc.name}`
@@ -1726,6 +1731,7 @@ function updateTarget() {
         : target.id === 14
           ? 'Ouvrir le coffre'
           : 'Utiliser l’atelier';
+  if(typeof siege!=='undefined'&&siege)text=defensePrompt();
   $('interactPrompt').style.display = text ? 'flex' : 'none';
   $('interactPrompt').querySelector('span').textContent = text;
   showWorldName(best?.name ? best : name);
@@ -1934,6 +1940,8 @@ function eat(k) {
   saveGame(false);
 }
 function movePlayer(dt) {
+  if (typeof dragonMove==='function' && typeof ember!=='undefined' && ember && dragonMove(dt)) return;
+  const horse=typeof mountedHorse!=="undefined" && mountedHorse;
   let f =
       (keys.w || keys.z || keys.arrowup ? 1 : 0) -
       (keys.s || keys.arrowdown ? 1 : 0),
@@ -1944,7 +1952,7 @@ function movePlayer(dt) {
   if (keys.arrowright) player.yaw -= dt * 1.7;
   let len = Math.max(1, Math.hypot(f, r)),
     speed =
-      (keys.shift && S.energy > 15 ? 6 : 3.6) * (player.pos.y < 3.7 ? 0.65 : 1);
+      (horse?7.2:keys.shift && S.energy > 15 ? 6 : 3.6) * (player.pos.y < 3.7 ? 0.65 : 1);
   let dx =
       ((-Math.sin(player.yaw) * f + Math.cos(player.yaw) * r) * speed * dt) /
       len,
@@ -1955,6 +1963,13 @@ function movePlayer(dt) {
     let x = player.pos.x + (a === 'x' ? v : 0),
       z = player.pos.z + (a === 'z' ? v : 0);
     if(!world.inBounds(Math.floor(x-.3),1,Math.floor(z-.3))||!world.inBounds(Math.floor(x+.3),1,Math.floor(z+.3)))return;
+    if(horse && terrainHeight(world,x,z)<3)return;
+    const feet=player.grounded?Math.round(player.pos.y):player.pos.y+.03;
+    if(horse && !bodyClear(x,feet,z,horse.radius,2.7)){
+      if(!player.grounded || !bodyClear(x,feet+1,z,horse.radius,2.7) ||
+        !bodyClear(player.pos.x,feet+1,player.pos.z,horse.radius,2.7))return;
+      player.pos.y+=1;
+    }
     if (!collision(x, player.pos.y, z)) player.pos[a] += v;
     else if (
       player.grounded &&
@@ -1980,9 +1995,11 @@ function movePlayer(dt) {
   if(flying)player.velY=5*((keys[' '] && player.pos.y<27?1:0)-(keys.shift||keys.descend?1:0));
   else player.velY -= (swimming ? 7 : 21) * dt;
   let nextY = player.pos.y + player.velY * dt;
-  if (collision(player.pos.x, nextY, player.pos.z)) {
+  const blockedAt=y=>collision(player.pos.x,y,player.pos.z)||
+    (horse&&!bodyClear(player.pos.x,y+.03,player.pos.z,horse.radius,2.67));
+  if (blockedAt(nextY)) {
     let clear=player.pos.y,blocked=nextY;
-    for(let i=0;i<14;i++){const mid=(clear+blocked)/2;if(collision(player.pos.x,mid,player.pos.z))blocked=mid;else clear=mid;}
+    for(let i=0;i<14;i++){const mid=(clear+blocked)/2;if(blockedAt(mid))blocked=mid;else clear=mid;}
     player.pos.y=clear;
     if (player.velY < 0) player.grounded = true;
     player.velY = 0;
@@ -2006,6 +2023,10 @@ function movePlayer(dt) {
   camera.rotation.order = 'YXZ';
   camera.rotation.set(player.pitch, player.yaw, 0);
   hand.visible = true;
+  if(horse)tickSaddle();
+  if(typeof siege!=='undefined'&&siege&&bodyClear(player.pos.x,camera.position.y,player.pos.z,.21,1.64)){
+    camera.position.y+=1.55;
+  }
 
 
 }
@@ -2068,7 +2089,7 @@ function animateWorld(dt) {
   let phase = (S.time % 720) / 720,
     hour = (phase * 24 + 6) % 24,
     day = Math.max(0.08, Math.sin(((hour - 6) / 12) * Math.PI)),
-    night = day < 0.15;
+    night = day < 0.15 && !(typeof siege!=='undefined'&&siege);
   let sky = new THREE.Color().lerpColors(
     new THREE.Color(0x243951),
     new THREE.Color(0xb8d0d1),
@@ -2113,9 +2134,10 @@ function animateWorld(dt) {
     if(a.friendly&&a.cooldown<=0)a.friendly=false;
     if (a.friendly && d > 2 && d < 12)
       a.angle = Math.atan2(player.pos.x - a.pos.x, player.pos.z - a.pos.z);
+    if (a.type==='chicken' && !a.friendly && d<2)a.angle=Math.atan2(a.pos.x-player.pos.x,a.pos.z-player.pos.z);
     if (a.type === 'slime' && night && !S.settings.peaceful && !S.creative && d < 12)
       a.angle = Math.atan2(player.pos.x - a.pos.x, player.pos.z - a.pos.z);
-    let speed = a.type === 'slime' ? 0.55 : 0.3;
+    let speed = a.friendly&&d>3?1.35:a.type==='chicken'&&d<2?.92:a.type === 'slime' ? 0.55 : 0.3;
     if (a.friendly && d < 2) speed = 0;
     const moved = walkAnimal(a, dt, speed);
     if (a.mixer && moved) a.mixer.update(dt * speed * 1.6);
@@ -2180,12 +2202,15 @@ function tick(ts) {
       Math.floor((S.playSeconds - seconds) / 2100)
     )
       toast('Le village peut attendre. Une petite pause ?');
+    // Night visitors need a fresh invitation after sunrise.
+    if(S.time%720+dt>=720)S.settings.peaceful=true;
     S.time += dt;
     const steps = Math.ceil(dt / 0.032) || 1;
     for (let step = 0; step < steps; step++) movePlayer(dt / steps);
-    updateDirectDig();
+    const ridingDragon = typeof dragonMounted==='function' && dragonMounted();
+    if (!ridingDragon) updateDirectDig();
     if (++frameCount % 3 === 0 || mouseDown || miningFinger!==null||dragging?.digging) updateTarget();
-    if (mouseDown || miningFinger !== null || dragging?.digging) mine(dt);
+    if (!ridingDragon && (mouseDown || miningFinger !== null || dragging?.digging)) mine(dt);
     else {
       mineTime = 0;
       $('mineProgress').style.display = 'none';
@@ -2197,8 +2222,9 @@ function tick(ts) {
       lastSave = S.time;
     }
     animateWorld(dt);
+    legendStep(dt);
     if(world.wildChunks)tickExploration(dt);
-    updateGear(dt);
+    if (!ridingDragon && !mountedHorse) updateGear(dt); else hand.visible=false;
   } else if (!playing) {
     let t = elapsed * 0.018;
     camera.position.set(23 + Math.sin(t) * 3, 17.4, 63);
@@ -2206,6 +2232,7 @@ function tick(ts) {
     hand.visible = false;
     animateWorld(dt * 0.3);
     updateSky();
+    legendSky();
   }
   if (playing) streamTerrain();
   if (world.dirty.size) {

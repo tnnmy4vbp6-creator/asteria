@@ -23,7 +23,13 @@ const scripts = {
   UI: 'ui.js',
   LEARNING: 'learning.js',
   VOYAGE: 'voyage.js',
+  DRAGON: 'dragon.js',
   EMBER: 'ember.js',
+  MENAGERIE: 'menagerie.js',
+  LESSONS: 'lessons.js',
+  RESIDENTS: 'residents.js',
+  DEFENSE: 'defense.js',
+  LEGENDS: 'legends.js',
   BUILDER: 'builder.js',
   MEDIA: 'media.js',
   TEMPLE: 'temple.js',
@@ -40,7 +46,7 @@ async function build() {
     fs.cpSync(name, path.join(dir, name), { recursive: true });
   for (const name of [
     'manifest.webmanifest',
-    'style.css',
+    'style.css', 'lessons.css', 'dragon.css', 'legends.css',
     ...Object.values(scripts),
   ])
     fs.copyFileSync(name, path.join(dir, name));
@@ -71,7 +77,7 @@ async function build() {
   fs.writeFileSync(dir + '/content.js', require('./content.cjs')());
   let html = read('shell.html').replace(
     '<style>/*STYLE*/</style>',
-    '<link rel="stylesheet" href="./style.css">',
+    ['style','lessons','dragon','legends'].map(file=>'<link rel="stylesheet" href="./'+file+'.css">').join(''),
   );
   for (const [key, file] of Object.entries(scripts)) {
     html = html.replace(

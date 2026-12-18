@@ -47,6 +47,7 @@ function livingMarker(id, name, label, x, z, color = 0xd9c586) {
   return o;
 }
 function enterLiving() {
+  leaveSaddle();stopDefense();
   if(player.flying)toggleFlight();
   if (living) {
     closeModal();
@@ -118,6 +119,7 @@ function enterLiving() {
   S.living.active = true;
   document.body.classList.add('living-world');
   buildLivingWorld();
+  legendBuildings();initResidents();initBeasts();
   if (!S.living.supplied) {
     give({
       plank: 240,
@@ -157,6 +159,8 @@ function enterLiving() {
 }
 function leaveLiving() {
   if (!living || !livingVillage) return;
+  leaveSaddle();stopDefense();
+  for(const o of worldBeasts())o.group.removeFromParent();
   if (livingFocus) exitLivingFocus();
   saveGame(false);
   clearBuildPreview();
@@ -687,7 +691,7 @@ function animateLiving(dt) {
     refreshLivingBuildings();
     living.lastReport = living.time;
   }
-  const night = !!living.night;
+  const night = !!living.night || townPhase()==='soir';
   living.sky.intensity = night ? 1.2 : 2.3;
   living.sun.intensity = night ? 0.45 : 2.5;
   scene.background.setHex(night ? 0x536b80 : 0xbacdd0);
@@ -706,6 +710,7 @@ function animateLiving(dt) {
   const ready = livingNightReady(living.reports, state.lights, state.gate);
   living.gate.position.y = ready.circuit ? 1 : 3.5;
   for (const [i, o] of living.npcs.entries()) {
+    if (!living.night && (o.hold>elapsed || o.pos.distanceToSquared(player.pos)<9))continue;
     if (!livingNPCStep(o, dt)) {
       o.legs.forEach((l) => (l.rotation.x = 0));
       if (living.time > o.routeAt) {
@@ -724,7 +729,7 @@ function animateLiving(dt) {
         // Alternate between the building entrance and work. A blocked path is
         // retried, never replaced by walking through a wall.
         o.shift = !o.shift;
-        const goal = night ? dest : o.shift ? dest : o.home;
+        const goal = night ? dest : townPhase()==='marché' && o.shift ? [32+i,37] : o.shift ? dest : o.home;
         o.path = livingPath(
           (x, y, z) => world.get(x, y, z),
           [o.pos.x, o.pos.z],
@@ -735,7 +740,7 @@ function animateLiving(dt) {
       }
     }
   }
-  if (night) tickLivingNight(dt, ready);
+  if (living.night) tickLivingNight(dt, ready);
   if (GamePlatform) {
     GamePlatform.listener(
       player.pos.x,
@@ -835,6 +840,7 @@ function tickLivingNight(dt, ready) {
   }
 }
 function livingTravel(id) {
+  leaveSaddle();stopDefense();
   if (!living) return;
   if (livingFocus) exitLivingFocus();
   const p = LIVING_CONTENT.landmarks[id] || [38, 39];

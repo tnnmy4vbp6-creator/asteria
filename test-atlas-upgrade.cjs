@@ -72,7 +72,7 @@ async function verify() {
       saveGame(false);
     });
     if (!live) {
-      assert.equal(await p.evaluate(() => typeof S.wilds), 'undefined');
+      assert.equal(await p.evaluate(() => typeof S.legends), 'undefined');
       directory = path.join(__dirname, 'dist');
     }
     // Navigate the same client without clearing anything or closing Safari.
@@ -103,6 +103,8 @@ async function verify() {
         quest: S.tracked,
       };
     });
+    assert(await p.evaluate(()=>validSave(S)&&!!S.legends&&!!S.wilds));
+    if(!live)assert(await p.evaluate(()=>!!localStorage.getItem(SAVE_KEY+'-pre4')));
     assert(info.inside && info.size >= 22);
     assert.equal(info.wood, 9);
     assert.equal(info.planks, 19);

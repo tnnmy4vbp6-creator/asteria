@@ -5,10 +5,11 @@
     "nipplejs": "1.0.4"
   },
   "name": "asteria",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "private": true,
   "scripts": {
-    "test": "node test-core.cjs && node test-campaign.cjs && node test-mill.cjs && node test-shapes.cjs && node test-living-core.cjs && node test-wilds.cjs",
+    "test": "node test-core.cjs && node test-campaign.cjs && node test-mill.cjs && node test-shapes.cjs && node test-living-core.cjs && node test-wilds.cjs && node test-menagerie.cjs && node test-lessons.cjs",
+    "test:release": "npm test && npm run build && node quality.cjs",
     "build": "node build.cjs",
     "start": "node serve.cjs",
     "publish:pages": "node publish.cjs"

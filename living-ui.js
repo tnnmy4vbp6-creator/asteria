@@ -623,6 +623,7 @@ function finishLivingChallenge(message) {
     S.living.stock.coins += 4;
     give({ plank: 12 });
     S.living.deliveries++;
+    S.legends.supplies=Math.min(999,S.legends.supplies+2);
   }
   if (kind === 'forest') give({ wood: 12, seed: 4 });
   if (kind === 'fossils') {

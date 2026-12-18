@@ -1,4 +1,5 @@
 function beginPlay() {
+  if(heroRig)heroRig.root.removeFromParent();
   updateMusic(true);
   playing = true;
   paused = false;
@@ -34,6 +35,7 @@ function wireControls() {
   }
   let canvas = renderer.domElement;
   function buildAtAim() {
+    if (typeof dragonMounted==='function' && dragonMounted()) return;
     target = getVoxelRay();
     placeBlock();
   }
@@ -164,7 +166,9 @@ function wireControls() {
     if (paused || !playing) return;
     keys[key] = true;
     if (e.repeat) return;
-    if(key==='v'&&S.creative)toggleFlight();
+    if (typeof dragonMounted==='function' && dragonMounted() && !['e','j','m'].includes(key))return;
+    if(key==='v'&&S.creative&&!mountedHorse)toggleFlight();
+    if(key==='x'&&mountedHorse)dismountHorse();
     if (key === 'e') useAimedObject();
     if (key === 'i') inventory();
     if (key === 'j') quests();
@@ -244,7 +248,7 @@ function wireControls() {
   $('titleLiving').onclick=()=>{beginPlay();if(living)livingJournal();else enterLiving();};
   $('titleVoyage').onclick = () => { beginPlay(); if(living)leaveLiving();voyageBoard(); };
   $('titleEmber').onclick = () => { beginPlay(); ember ? emberJournal() : emberIntro(); };
-  $('titleBuilder').onclick=()=>{beginPlay();if(ember)leaveEmber();restorationIntro();};
+  $('titleBuilder').onclick=()=>{beginPlay();if(ember)leaveEmber();if(living)leaveLiving();restorationIntro();};
   $('buildExit').onclick=()=>{S.builder.active=false;clearBuildPreview();updateHUD();saveGame(false);};
   $('buildRotate').onclick=rotateBuild;$('buildUndo').onclick=undoBuild;$('buildPalette').onclick=builderPanel;
   $('titleTemple').onclick = () => {
@@ -293,6 +297,7 @@ function wireControls() {
 try {
   initEngine();
   wireControls();
+  legendControls();
   $('loading').classList.add('hidden');
   $('title').classList.remove('hidden');
 } catch (error) {

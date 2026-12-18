@@ -15,7 +15,7 @@ const types = {
   '.txt': 'text/plain',
 };
 const port = Number(process.env.PORT || 8767);
-http
+const server=http
   .createServer((req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
@@ -41,5 +41,5 @@ http
     }
   })
   .listen(port, '127.0.0.1', () =>
-    console.log('http://localhost:' + port + '/'),
+    console.log('http://localhost:' + server.address().port + '/'),
   );

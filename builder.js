@@ -594,6 +594,7 @@ function legacyBuilderJournal() {
   };
 }
 function visitBuildProject(i) {
+  if(typeof leaveSaddle==='function'){leaveSaddle();stopDefense();}
   if (ember) leaveEmber();
   const p = buildPlot(i);
   if (!p) return;
@@ -986,6 +987,7 @@ function drawBuilderMap(g, w, h, large) {
   }
 }
 function visitBuilderLandmark(i) {
+  if(typeof leaveSaddle==='function'){leaveSaddle();stopDefense();}
   if (ember) leaveEmber();
   const site = builderSites[i];
   if (!site) return;
