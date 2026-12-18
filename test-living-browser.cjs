@@ -182,14 +182,25 @@ const [engine = 'chrome', url = 'http://localhost:8775/'] =
         2166136261,
       ),
     );
+    const inventory = () => page.evaluate(() => [
+      S.living.stock.coins, S.living.stock.food, S.living.stock.metal, S.living.active,
+    ]);
+    const saved = await inventory();
+    assert.deepEqual(saved, [9, 12, 0, true]);
     await page.evaluate(() => {
       saveGame(false);
     });
-    await page.reload();
-    await page.waitForSelector('#title:not(.hidden)');
+    // The local game is ready when the title is visible. The window load
+    // event may still be waiting for unrelated assets on WebKit.
+    const reloading = Date.now();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#title:not(.hidden), #startupError');
+    assert.equal(await page.locator('#startupError').count(), 0, 'WebGL failed to restart');
     await tap('#playButton');
-    await page.waitForFunction(() => living?.reports.every((r) => r.ok));
+    await page.waitForFunction(() => living?.reports.length === 3 && living.reports.every((r) => r.ok));
+    assert.deepEqual(await inventory(), saved);
     assert.equal(await page.evaluate(() => validSave(S)), true);
+    console.log('PASS three buildings, stock and rewards restored in', Date.now() - reloading, 'ms');
     // Chariots: an invalid departure retains stock, then buttons load a valid order.
     await page.evaluate(() => {
       livingTravel('cargo');
