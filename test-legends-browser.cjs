@@ -198,5 +198,49 @@ const [engine='chrome',url='http://127.0.0.1:8784/']=process.argv.slice(2);
   assert.deepEqual(await ev(()=>[S.legends.friends.length,S.legends.defenses,S.legends.wolf,S.legends.horse,validSave(S)]),[25,2,true,true,true]);
   assert.deepEqual(errors,[]);
   console.log('PASS working schedule, grounded residents, malformed saves, persisted world and 4 layouts');
+  const villagers=await ev(()=>legendPeople.filter(id=>!valleyNames.includes(id)).sort());
+  const villageRoster=()=>ev(()=>interactive.filter(o=>o.citizen).map(o=>o.citizen).sort());
+  assert.equal(villagers.length,20);
+  assert.deepEqual(await villageRoster(),villagers);
+  const oldEdits=await ev(()=>{
+    const s=freshState();
+    delete s.legends;
+    s.settings.sound=false;
+    s.builder.sites=[-1,-1,-1,-1];
+    s.restoration.site=-1;
+    // A player's wall occupies Tess's preferred spot in the village.
+    for(const y of [5,6])s.edits[world.index(40,y,46)]=7;
+    // Let the terrain generator record detached trees before taking the snapshot.
+    const current=S;
+    try{S=s;new VoxelWorld();}finally{S=current;}
+    if(!validSave(s))throw Error('invalid legacy fixture');
+    localStorage.setItem(SAVE_KEY,JSON.stringify(s));
+    replacingSave=true;
+    return s.edits;
+  });
+  await p.reload();
+  await tap('#playButton');
+  await ev(async()=>{await sceneryReady;});
+  assert(await ev(()=>builderSites.every(site=>!site)&&!restoration));
+  assert.deepEqual(await villageRoster(),villagers);
+  await ev(()=>legendAtlas('people'));
+  assert.equal(await p.locator('#legendMap').getAttribute('data-markers'),'25');
+  const people=await ev(()=>legendPeople);
+  for(const id of people){
+    const met=await ev(id=>{
+      visitLegend(id);
+      if(paused||nearObject?.citizen!==id||!nearObject.group.visible)return false;
+      useAimedObject();
+      const ok=paused&&!!$('residentAction')&&S.legends.friends.includes(id);
+      closeModal();
+      return ok;
+    },id);
+    assert(met,'legacy encounter '+id);
+  }
+  assert.deepEqual(await ev(()=>S.legends.friends),people);
+  assert.deepEqual(await ev(()=>S.edits),oldEdits);
+  assert(await ev(()=>world.get(40,5,46)===7&&world.get(40,6,46)===7&&validSave(S)));
+  assert.deepEqual(errors,[]);
+  console.log('PASS legacy world without building sites or hamlet, 25 pins and encounters, unchanged edits');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

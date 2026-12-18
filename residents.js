@@ -32,6 +32,12 @@ const residentAnchors={
   ines:[37,50,0x6474a3,0xe29e47],oscar:[42,40,0xa94e48,0x574644],
   dune:[25,63,0x4c8163,0xbe7938],baya:[50,108,0x33849a,0xe8c75e]
 };
+// Older saves may have no room for one or more building sites or the hamlet.
+const residentFallbacks={
+  elio:[32,56,0xb66b46,0x453c43],tess:[40,46,0x7189a5,0xd6b56e],
+  noe:[24,51,0x7a9d57,0xdfb96a],mina:[36,40,0x457f91,0xd4bd85],
+  eloi:[30,54,0xb67a4e,0xd4bd85],aina:[41,44,0x6977ac,0xd4bd85]
+};
 const valleyNames=['mila','sami','june','ada','tao'];
 function residentId(actor){
   const first=actor.name?.split(' · ')[0];
@@ -150,6 +156,18 @@ function initResidents(){
     if(id==='malo'||id==='yara')meshBox(g,.29,.93,.238,.32,.38,.1,0x2d6177);
     if(living)batchRigidParts(g,[...o.arms,...o.legs]);
   }
+  if(!living){
+    const present=new Set(interactive.map(residentId));
+    const occupied=(x,z)=>interactive.some(o=>o.pos&&Math.hypot(o.pos.x-x-.5,o.pos.z-z-.5)<1.5);
+    for(const [id,[x,z,coat,hat]] of Object.entries(residentFallbacks)){
+      if(present.has(id))continue;
+      const spot=findStreetSpot(x,z,{},null,48,occupied);
+      if(!spot)continue;
+      const o=humanoid({id,name:stories[id][0],x:Math.floor(spot.x),z:Math.floor(spot.z),coat,hat});
+      o.pos.copy(spot);
+      Object.assign(o,{kind:'resident',label:'Parler à '+o.name});
+    }
+  }
   for(const o of interactive){
     const id=residentId(o);
     if(!id)continue;
@@ -196,14 +214,14 @@ function tickResidents(dt){
   if(delta>0)s.supplies=Math.min(999,s.supplies+delta);
   s.lastHarvest=S.stats.harvest;
 }
-function findStreetSpot(x,z,body={},prefer=null,range=7){
+function findStreetSpot(x,z,body={},prefer=null,range=7,blocked=null){
   for(let d=0;d<=range;d++)for(let dx=-d;dx<=d;dx++)for(let dz=-d;dz<=d;dz++){
     if(Math.max(Math.abs(dx),Math.abs(dz))!==d)continue;
     const a=Math.floor(x+dx), b=Math.floor(z+dz);
     if(!world.inBounds(a,1,b))continue;
     const h=prefer??(terrainHeight(world,a,b)+1);
     const y=walkingFloor(a+.5,b+.5,h,body.radius,body.tall);
-    if(y!==null&&y>=3)return new THREE.Vector3(a+.5,y,b+.5);
+    if(y!==null&&y>=3&&!blocked?.(a,b))return new THREE.Vector3(a+.5,y,b+.5);
   }
 }
 
